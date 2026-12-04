@@ -162,33 +162,127 @@ function resetProgress(){
  storeJson('showos-progress',data);storeJson('showos-course-progress',courseProgress);
  updateProgress();renderProfile();renderCourses();
 }
+
 function exportProgress(){
- const backup={schemaVersion:2,exportedAt:new Date().toISOString(),courseProgress};
+ const backup={
+  app:'SHOW_OS_ACADEMY',
+  schemaVersion:3,
+  exportedAt:new Date().toISOString(),
+  courseProgress,
+  assessmentProgress:{
+   passed:{...data.passed},
+   scores:{...data.scores}
+  }
+ };
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
- a.download='show-os-campus-copia-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='show-os-campus-copia-completa-'+new Date().toISOString().slice(0,10)+'.json';
+ a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
 function importProgress(event){
- const file=event.target.files&&event.target.files[0];if(!file)return;
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
  const reader=new FileReader();
+
  reader.onload=()=>{
   try{
    const parsed=JSON.parse(String(reader.result||'{}'));
-   if(!parsed||typeof parsed!=='object'||!parsed.courseProgress||typeof parsed.courseProgress!=='object'||Array.isArray(parsed.courseProgress))throw new Error('El archivo no contiene una copia de progreso de cursos válida.');
+
+   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))
+    throw new Error('El archivo no tiene un formato válido.');
+
+   if(parsed.schemaVersion===3&&parsed.app!=='SHOW_OS_ACADEMY')
+    throw new Error('El archivo no pertenece a SHOW OS Academy.');
+
+   if(![2,3].includes(parsed.schemaVersion))
+    throw new Error('Versión de copia no compatible.');
+
+   if(!parsed.courseProgress||typeof parsed.courseProgress!=='object'||Array.isArray(parsed.courseProgress))
+    throw new Error('No se encuentra el progreso de cursos.');
+
    const nextCourses={};
+
    for(const course of premiumCourses){
     const entries=Array.isArray(parsed.courseProgress[course.id])?parsed.courseProgress[course.id]:[];
     const valid=new Set(course.modules.flatMap((m,mi)=>m.lessons.map((lesson,li)=>mi+'-'+li)));
-    nextCourses[course.id]=[...new Set(entries.filter(k=>valid.has(k)))];
+    nextCourses[course.id]=[...new Set(entries.filter(k=>typeof k==='string'&&valid.has(k)))];
    }
-   if(!confirm('Se importarán solo las lecciones marcadas. Las evaluaciones y aprobados del expediente no se transfieren. ¿Continuar?'))return;
-   courseProgress=nextCourses;storeJson('showos-course-progress',courseProgress);
-   renderCourses();alert('Copia de lecciones importada correctamente.');
-  }catch(error){alert('No se pudo importar: '+(error.message||'archivo no válido'))}
-  finally{event.target.value=''}
+
+   let nextData={passed:{...data.passed},scores:{...data.scores}};
+
+   if(parsed.schemaVersion===3){
+    const assessment=parsed.assessmentProgress;
+    if(!assessment||typeof assessment!=='object'||!assessment.passed||typeof assessment.passed!=='object'||!assessment.scores||typeof assessment.scores!=='object')
+     throw new Error('La sección de evaluaciones está incompleta.');
+
+    nextData={passed:{},scores:{}};
+
+    for(let i=1;i<=5;i++){
+     const score=assessment.scores[i];
+     if(score!==undefined){
+      const n=Number(score);
+      if(!Number.isFinite(n)||n<0||n>100)
+       throw new Error('Hay una puntuación no válida en el expediente.');
+      nextData.scores[i]=n;
+     }
+     if(assessment.passed[i]===true&&nextData.scores[i]>=80)
+      nextData.passed[i]=true;
+    }
+   }
+
+   const message=parsed.schemaVersion===3
+    ?'Se restaurarán las lecciones, puntuaciones y aprobados incluidos en la copia. Se guardará una copia del expediente actual antes de continuar. ¿Deseas seguir?'
+    :'Esta copia antigua solo contiene lecciones. Se conservarán tus evaluaciones y aprobados actuales. ¿Continuar?';
+
+   if(!confirm(message))return;
+
+   const previousCourses=localStorage.getItem('showos-course-progress');
+   const previousData=localStorage.getItem('showos-progress');
+
+   const safetyCopy={
+    app:'SHOW_OS_ACADEMY',
+    schemaVersion:3,
+    exportedAt:new Date().toISOString(),
+    courseProgress,
+    assessmentProgress:{passed:{...data.passed},scores:{...data.scores}}
+   };
+
+   if(!storeJson('showos-pre-restore-backup',safetyCopy))
+    throw new Error('No se pudo guardar la copia de seguridad previa. No se han importado los datos.');
+
+   if(!storeJson('showos-course-progress',nextCourses)||!storeJson('showos-progress',nextData)){
+    try{
+     if(previousCourses===null)localStorage.removeItem('showos-course-progress');
+     else localStorage.setItem('showos-course-progress',previousCourses);
+     if(previousData===null)localStorage.removeItem('showos-progress');
+     else localStorage.setItem('showos-progress',previousData);
+    }catch{}
+    throw new Error('No se pudieron guardar todos los datos. Se ha intentado restaurar el estado anterior.');
+   }
+
+   courseProgress=nextCourses;
+   data=nextData;
+   updateProgress();
+   renderProfile();
+   renderCourses();
+
+   alert('Copia restaurada correctamente. Se han recuperado las lecciones y las evaluaciones disponibles.');
+  }catch(error){
+   alert('No se pudo importar: '+(error.message||'archivo no válido'));
+  }finally{
+   event.target.value='';
+  }
  };
- reader.onerror=()=>{alert('No se pudo leer el archivo.');event.target.value=''};
+
+ reader.onerror=()=>{
+  alert('No se pudo leer el archivo.');
+  event.target.value='';
+ };
  reader.readAsText(file);
 }
+
 updateProgress();
