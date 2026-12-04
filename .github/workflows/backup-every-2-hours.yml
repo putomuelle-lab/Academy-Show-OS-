@@ -1,0 +1,40 @@
+name: Copia de seguridad SHOW OS cada 2 horas
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: show-os-scheduled-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar historial completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Crear y verificar copia
+        run: |
+          set -euo pipefail
+          mkdir -p backup-output
+          FILE="show-os-$(date -u +%Y%m%dT%H%M%SZ).bundle"
+          git bundle create "backup-output/$FILE" --all
+          git bundle verify "backup-output/$FILE"
+          sha256sum "backup-output/$FILE" > "backup-output/$FILE.sha256"
+
+      - name: Guardar copia
+        uses: actions/upload-artifact@v4
+        with:
+          name: show-os-backup-${{ github.run_id }}
+          path: backup-output/*
+          if-no-files-found: error
+          retention-days: 90
