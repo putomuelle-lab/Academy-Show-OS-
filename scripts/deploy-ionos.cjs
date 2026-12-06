@@ -36,7 +36,11 @@ function remoteDirectory() {
 
 async function main() {
   const username = required("IONOS_SFTP_USER");
-  const password = required("IONOS_SFTP_PASSWORD");
+  const privateKey = process.env.IONOS_SFTP_PRIVATE_KEY;
+  const password = process.env.IONOS_SFTP_PASSWORD;
+  if ((!privateKey || !privateKey.trim()) && (!password || !password.trim())) {
+    throw new Error("Configura IONOS_SFTP_PRIVATE_KEY o IONOS_SFTP_PASSWORD en GitHub Actions.");
+  }
   const remoteDir = remoteDirectory();
 
   if (!fs.existsSync("index.html")) {
@@ -58,7 +62,9 @@ async function main() {
       host: HOST,
       port: PORT,
       username,
-      password,
+      ...(privateKey && privateKey.trim()
+        ? { privateKey: privateKey.replace(/\\n/g, "\n"), passphrase: process.env.IONOS_SFTP_PASSPHRASE || undefined }
+        : { password }),
       readyTimeout: 20000,
       keepaliveInterval: 10000,
       // Fail closed: no se acepta ninguna clave de servidor que no esté
