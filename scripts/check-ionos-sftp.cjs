@@ -44,10 +44,14 @@ async function main() {
       password,
       readyTimeout: 20000,
       keepaliveInterval: 10000,
+      hostHash: "sha256",
       hostVerifier: (hostKey) => {
-        if (!Buffer.isBuffer(hostKey)) return false;
-        const fingerprint = crypto.createHash("sha256").update(hostKey).digest("base64");
-        return IONOS_HOST_KEY_FINGERPRINTS.has(fingerprint);
+        if (typeof hostKey !== "string" || !/^[0-9a-f]{64}$/i.test(hostKey)) {
+          return false;
+        }
+        const fingerprint = Buffer.from(hostKey, "hex").toString("base64");
+        console.log("Huella SSH recibida de IONOS: SHA256:" + fingerprint);
+        return [...IONOS_HOST_KEY_FINGERPRINTS].some(allowed => allowed.replace(/=+$/, '') === fingerprint.replace(/=+$/, ''));
       },
     });
     connected = true;

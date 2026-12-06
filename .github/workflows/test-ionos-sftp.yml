@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   test-connection:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/ionos-sftp-deploy-20261206'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
