@@ -1,0 +1,23 @@
+name: Validar script de despliegue IONOS
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/deploy-ionos.cjs'
+      - '.github/workflows/validate-ionos-sftp.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Comprobar sintaxis del despliegue
+        run: node --check scripts/deploy-ionos.cjs
