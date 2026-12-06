@@ -37,3 +37,18 @@ Sigue [DEPLOY.md](DEPLOY.md). El objetivo público es `https://academy.muelleaud
 - La acreditación SHOW OS es privada, no oficial y no sustituye certificaciones de fabricante.
 - El catálogo no contiene aún las clases completas, vídeos, profesor, equipos ni sesiones prácticas contratadas.
 - No se ha verificado en esta actualización el despliegue en IONOS o Cloudflare.
+
+
+## TinyFish Web Agent
+
+El campus incluye un panel de Agente Web para buscar, leer páginas y ejecutar automatizaciones de navegador. La clave TinyFish solo vive como secreto del Worker Cloudflare: `TINYFISH_API_KEY`. No se añade al HTML, JavaScript público ni GitHub.
+
+En el Worker existente `tutor-showos` → Settings → Variables and Secrets, crea `TINYFISH_API_KEY` como **Secret**. El panel usa el mismo código beta privado `SHOWOS_BETA_CODE` que el tutor. La API Key anterior compartida en una conversación debe revocarse y sustituirse por una nueva en TinyFish.
+
+Rutas añadidas:
+- `GET /api/tinyfish/health`
+- `POST /api/tinyfish/search` con `{"query":"..."}`
+- `POST /api/tinyfish/fetch` con `{"urls":["https://..."]}`
+- `POST /api/tinyfish/automation` con `{"url":"https://...","goal":"..."}` (respuesta SSE)
+
+En el panel Agente Web, introduce la URL del mismo Worker terminada en `/api/tinyfish` y el código beta. Se conserva solo durante la sesión del navegador. Las automatizaciones de navegador son de pago por uso; Search y Fetch se ofrecen con cuota gratuita publicada por TinyFish.
