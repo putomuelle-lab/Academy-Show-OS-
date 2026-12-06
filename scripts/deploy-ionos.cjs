@@ -66,8 +66,9 @@ async function main() {
       hostVerifier: (hostKey) => {
         if (!Buffer.isBuffer(hostKey)) return false;
         const fingerprint = crypto.createHash("sha256").update(hostKey).digest("base64");
+        const normalizedFingerprint = fingerprint.replace(/=+$/, "");
         console.log("Huella SSH SHA256 recibida del servidor IONOS: " + fingerprint);
-        return IONOS_HOST_KEY_FINGERPRINTS.has(fingerprint);
+        return IONOS_HOST_KEY_FINGERPRINTS.has(normalizedFingerprint);
       },
     });
     connected = true;
