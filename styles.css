@@ -34,3 +34,5 @@
 .course-detail summary{cursor:pointer}
 @media(max-width:600px){.course-toolbar{padding:11px}.course-lesson{line-height:1.45}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.nav .ecosystem-link{display:block;width:100%;text-align:left;text-decoration:none;background:#17140e;color:var(--gold2);border:1px solid #514326;padding:12px 13px;border-radius:8px;margin:14px 0 4px;font-size:12px;font-weight:700}.nav .ecosystem-link:hover{background:#252117;border-color:var(--gold);color:#fff0b0}@media(max-width:850px){.nav .ecosystem-link{white-space:nowrap;width:auto;margin:4px 0}}
