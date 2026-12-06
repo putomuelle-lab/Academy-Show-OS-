@@ -47,7 +47,8 @@ async function main() {
       hostVerifier: (hostKey) => {
         if (!Buffer.isBuffer(hostKey)) return false;
         const fingerprint = crypto.createHash("sha256").update(hostKey).digest("base64");
-        return IONOS_HOST_KEY_FINGERPRINTS.has(fingerprint);
+        const normalizedFingerprint = fingerprint.replace(/=+$/, "");
+        return IONOS_HOST_KEY_FINGERPRINTS.has(normalizedFingerprint);
       },
     });
     connected = true;
