@@ -44,7 +44,7 @@ jobs:
           IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
           IONOS_SFTP_PRIVATE_KEY: ${{ secrets.IONOS_SFTP_PRIVATE_KEY }}
           IONOS_SFTP_PASSPHRASE: ${{ secrets.IONOS_SFTP_PASSPHRASE }}
-          IONOS_REMOTE_DIR: ${{ vars.IONOS_REMOTE_DIR }}
+          IONOS_REMOTE_DIR: ${{ secrets.IONOS_REMOTE_DIR }}
         run: node scripts/deploy-ionos.cjs
 
       - name: Guardar copia del index.html anterior

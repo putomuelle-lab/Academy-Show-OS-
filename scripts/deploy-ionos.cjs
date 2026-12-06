@@ -26,12 +26,18 @@ function required(name) {
 }
 
 function remoteDirectory() {
-  const raw = (process.env.IONOS_REMOTE_DIR || "/show-os-campus").trim();
+  const raw = (process.env.IONOS_REMOTE_DIR || "/").trim();
   if (!raw || raw.includes("..") || raw.includes("\0")) {
     throw new Error("IONOS_REMOTE_DIR no es una ruta válida.");
   }
-  if (raw === "/") return "/";
-  return "/" + raw.replace(/^\/+|\/+$/g, "");
+
+  // IONOS asigna el usuario SFTP a /Show-OS-Campus. Esa carpeta pasa a ser
+  // la raíz visible de la sesión (chroot/home), por lo que desde SFTP se usa
+  // "/" y no la ruta física del hosting. También normalizamos el valor antiguo
+  // de GitHub Actions para evitar que apunte a una carpeta inexistente.
+  const normalized = "/" + raw.replace(/^\/+|\/+$/g, "");
+  if (normalized.toLowerCase() === "/show-os-campus") return "/";
+  return normalized === "/" ? "/" : normalized;
 }
 
 async function main() {
