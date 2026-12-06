@@ -83,7 +83,7 @@ async function main() {
         }
         const fingerprint = Buffer.from(hostKey, "hex").toString("base64");
         console.log("Huella SSH recibida de IONOS: SHA256:" + fingerprint);
-        return IONOS_HOST_KEY_FINGERPRINTS.has(fingerprint);
+        return [...IONOS_HOST_KEY_FINGERPRINTS].some(allowed => allowed.replace(/=+$/, '') === fingerprint.replace(/=+$/, ''));
       },
     });
     connected = true;
