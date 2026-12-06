@@ -39,6 +39,8 @@ jobs:
         env:
           IONOS_SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
           IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          IONOS_SFTP_PRIVATE_KEY: ${{ secrets.IONOS_SFTP_PRIVATE_KEY }}
+          IONOS_SFTP_PASSPHRASE: ${{ secrets.IONOS_SFTP_PASSPHRASE }}
           IONOS_REMOTE_DIR: ${{ vars.IONOS_REMOTE_DIR }}
         run: node scripts/deploy-ionos.cjs
 
