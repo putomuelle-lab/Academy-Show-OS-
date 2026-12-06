@@ -70,7 +70,7 @@ const accountRoleLabels = {
   professor: "Profesor", evaluator: "Técnico evaluador"
 };
 const accountB64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)))
-  .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 const accountRandomToken = (n = 32) => {
   const bytes = new Uint8Array(n);
   crypto.getRandomValues(bytes);
@@ -112,7 +112,7 @@ async function accountIssueSession(user, env) {
   return token;
 }
 function accountValidEmail(email) {
-  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email) && email.length <= 254;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254;
 }
 function accountPublicUser(user) {
   return {
