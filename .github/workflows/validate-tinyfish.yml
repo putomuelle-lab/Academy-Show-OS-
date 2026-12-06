@@ -1,0 +1,25 @@
+name: Validate TinyFish integration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cloudflare/worker.js'
+      - 'tinyfish.js'
+      - 'index.html'
+      - '.github/workflows/validate-tinyfish.yml'
+  push:
+    branches: [feature/tinyfish-integration-20261206]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate Cloudflare Worker syntax
+        run: node --input-type=module --check < cloudflare/worker.js
+      - name: Validate browser client syntax
+        run: node --check tinyfish.js
