@@ -1,7 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "show-os-tutor",
+  "name": "tutor-showos",
   "main": "cloudflare/worker.js",
   "compatibility_date": "2026-11-12",
-  "workers_dev": true
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://academy.muelleaudiovisuales.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "showos-campus-db",
+      "database_id": "e868c788-65fb-4f5b-a37b-96ec5afaf2e7"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "academy.muelleaudiovisuales.com/api/*",
+      "zone_name": "muelleaudiovisuales.com"
+    }
+  ]
 }
