@@ -31,8 +31,10 @@ jobs:
       - name: Descargar SHOW OS Academy
         uses: actions/checkout@v4
 
-      - name: Configurar GitHub Pages
+      - name: Configurar y habilitar GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Preparar sitio estático
         uses: actions/upload-pages-artifact@v3
