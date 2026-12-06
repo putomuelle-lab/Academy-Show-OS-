@@ -38,33 +38,43 @@ async function main() {
   const username = required("IONOS_SFTP_USER");
   const privateKey = process.env.IONOS_SFTP_PRIVATE_KEY;
   const password = process.env.IONOS_SFTP_PASSWORD;
-  if ((!privateKey || !privateKey.trim()) && (!password || !password.trim())) {
-    throw new Error("Configura IONOS_SFTP_PRIVATE_KEY o IONOS_SFTP_PASSWORD en GitHub Actions.");
+  // Si ambos métodos están configurados, prioriza contraseña para evitar que
+  // una clave privada antigua o con formato incompatible bloquee el despliegue.
+  const usePassword = Boolean(password && password.trim());
+  if (!usePassword && (!privateKey || !privateKey.trim())) {
+    throw new Error("Configura IONOS_SFTP_PASSWORD o IONOS_SFTP_PRIVATE_KEY en GitHub Actions.");
   }
   const remoteDir = remoteDirectory();
 
-  if (!fs.existsSync("index.html")) {
-    throw new Error("No se encontró index.html en la raíz del repositorio.");
+  // Publica el conjunto completo de archivos que consume la academia.
+  const files = ["index.html", "app.js", "campus-data.js", "styles.css"];
+  for (const file of files) {
+    if (!fs.existsSync(file)) throw new Error("No se encontró el archivo requerido: " + file);
   }
 
-  const source = fs.readFileSync("index.html");
   const runId = String(process.env.GITHUB_RUN_ID || Date.now()).replace(/[^a-zA-Z0-9_-]/g, "");
-  const remoteIndex = posix.join(remoteDir, "index.html");
-  const remoteTemp = posix.join(remoteDir, ".index.html.showos-upload-" + runId);
-  const remoteRollback = posix.join(remoteDir, ".index.html.showos-rollback-" + runId);
+  const transfers = files.map(file => ({
+    file,
+    source: fs.readFileSync(file),
+    remote: posix.join(remoteDir, file),
+    temp: posix.join(remoteDir, "." + file + ".showos-upload-" + runId),
+    rollback: posix.join(remoteDir, "." + file + ".showos-rollback-" + runId),
+    existed: false,
+    moved: false,
+    installed: false,
+  }));
 
   const sftp = new Client("SHOW OS IONOS deployment");
   let connected = false;
-  let oldIndexMoved = false;
 
   try {
     await sftp.connect({
       host: HOST,
       port: PORT,
       username,
-      ...(privateKey && privateKey.trim()
-        ? { privateKey: privateKey.replace(/\\n/g, "\n"), passphrase: process.env.IONOS_SFTP_PASSPHRASE || undefined }
-        : { password }),
+      ...(usePassword
+        ? { password }
+        : { privateKey: privateKey.replace(/\\n/g, "\n"), passphrase: process.env.IONOS_SFTP_PASSPHRASE || undefined }),
       readyTimeout: 20000,
       keepaliveInterval: 10000,
       // Fail closed: no se acepta ninguna clave de servidor que no esté
@@ -84,55 +94,49 @@ async function main() {
       throw new Error("No existe la carpeta remota o la cuenta no tiene permiso para acceder a ella.");
     }
 
-    const existing = await sftp.exists(remoteIndex);
-    if (existing) {
-      const oldContents = await sftp.get(remoteIndex);
-      const oldBuffer = Buffer.isBuffer(oldContents) ? oldContents : Buffer.from(oldContents);
-      fs.mkdirSync("deploy-backup", { recursive: true });
-      fs.writeFileSync(path.join("deploy-backup", "index.html"), oldBuffer);
-      fs.appendFileSync(required("GITHUB_OUTPUT"), "had_existing=true\n");
-    } else {
-      fs.appendFileSync(required("GITHUB_OUTPUT"), "had_existing=false\n");
+    for (const item of transfers) {
+      const existing = await sftp.exists(item.remote);
+      item.existed = Boolean(existing);
+      if (item.existed) {
+        const oldContents = await sftp.get(item.remote);
+        const oldBuffer = Buffer.isBuffer(oldContents) ? oldContents : Buffer.from(oldContents);
+        fs.mkdirSync("deploy-backup", { recursive: true });
+        fs.writeFileSync(path.join("deploy-backup", item.file), oldBuffer);
+      }
+      await sftp.put(item.source, item.temp);
     }
-
-    // Sube primero con nombre temporal; el index.html activo no se toca si
-    // la transferencia inicial falla.
-    await sftp.put(source, remoteTemp);
-
-    if (existing) {
-      await sftp.rename(remoteIndex, remoteRollback);
-      oldIndexMoved = true;
-    }
+    fs.appendFileSync(required("GITHUB_OUTPUT"), "had_existing=" + (transfers.some(x => x.existed) ? "true" : "false") + "\n");
 
     try {
-      await sftp.rename(remoteTemp, remoteIndex);
-      const deployed = await sftp.get(remoteIndex);
-      const deployedBuffer = Buffer.isBuffer(deployed) ? deployed : Buffer.from(deployed);
-      const expectedHash = crypto.createHash("sha256").update(source).digest("hex");
-      const actualHash = crypto.createHash("sha256").update(deployedBuffer).digest("hex");
-
-      if (expectedHash !== actualHash) {
-        throw new Error("La comprobación del archivo publicado no coincide.");
+      // Mueve los archivos actuales a rollback y después instala el conjunto nuevo.
+      for (const item of transfers) {
+        if (item.existed) {
+          await sftp.rename(item.remote, item.rollback);
+          item.moved = true;
+        }
       }
-
-      if (oldIndexMoved) {
-        await sftp.delete(remoteRollback);
-        oldIndexMoved = false;
+      for (const item of transfers) {
+        await sftp.rename(item.temp, item.remote);
+        item.installed = true;
+        const deployed = await sftp.get(item.remote);
+        const deployedBuffer = Buffer.isBuffer(deployed) ? deployed : Buffer.from(deployed);
+        const expectedHash = crypto.createHash("sha256").update(item.source).digest("hex");
+        const actualHash = crypto.createHash("sha256").update(deployedBuffer).digest("hex");
+        if (expectedHash !== actualHash) {
+          throw new Error("La comprobación del archivo publicado no coincide: " + item.file);
+        }
       }
-
-      console.log("Publicación verificada: " + remoteIndex);
-      console.log("SHA-256: " + actualHash);
+      for (const item of transfers) {
+        if (item.moved && await sftp.exists(item.rollback)) await sftp.delete(item.rollback);
+      }
+      console.log("Publicación verificada: " + files.join(", "));
     } catch (deploymentError) {
-      // Si falla el cambio o la verificación, devuelve el archivo anterior.
-      const current = await sftp.exists(remoteIndex);
-      if (current) await sftp.delete(remoteIndex);
-
-      if (oldIndexMoved && await sftp.exists(remoteRollback)) {
-        await sftp.rename(remoteRollback, remoteIndex);
-        oldIndexMoved = false;
+      // Revierte el conjunto completo si falla cualquier transferencia o verificación.
+      for (const item of [...transfers].reverse()) {
+        if (item.installed && await sftp.exists(item.remote)) await sftp.delete(item.remote);
+        if (item.moved && await sftp.exists(item.rollback)) await sftp.rename(item.rollback, item.remote);
+        if (await sftp.exists(item.temp)) await sftp.delete(item.temp);
       }
-
-      if (await sftp.exists(remoteTemp)) await sftp.delete(remoteTemp);
       throw deploymentError;
     }
   } finally {
