@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Authenticated local health check; does not execute desktop actions."""
 import getpass, json, os, urllib.request
-base = os.environ.get("SHOWOS_AGENT_URL", "http://127.0.0.1:8765").rstrip("/")
+base = os.environ.get("SHOWOS_AGENT_URL", "http://127.0.0.1:8766").rstrip("/")
 token = os.environ.get("ACADEMY_AGENT_TOKEN") or getpass.getpass("Token local: ")
 req = urllib.request.Request(base + "/v1/health", headers={"Authorization": "Bearer " + token})
 try:
