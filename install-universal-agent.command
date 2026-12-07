@@ -29,6 +29,7 @@ fi
 chmod 600 "$ROOT/.agent-token"
 echo "Instalación completada en $ROOT"
 echo "Token creado y guardado con permisos privados."
+export ACADEMY_AGENT_PORT="8766"
 export ACADEMY_AGENT_TOKEN="$(cat "$ROOT/.agent-token")"
 echo "Iniciando agente. Pulsa Ctrl+C para detenerlo."
 exec "$ROOT/.venv/bin/python" "$ROOT/agent.py"
