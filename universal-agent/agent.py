@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 HOST = "127.0.0.1"
-PORT = int(os.environ.get("ACADEMY_AGENT_PORT", "8765"))
+PORT = int(os.environ.get("ACADEMY_AGENT_PORT", "8766"))
 TOKEN = os.environ.get("ACADEMY_AGENT_TOKEN", "")
 MAX_BODY = 16_384
 ALLOWED_HOTKEYS = {
