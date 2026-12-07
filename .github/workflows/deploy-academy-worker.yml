@@ -1,0 +1,49 @@
+name: Deploy SHOW OS Academy Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker.js"
+      - "wrangler.jsonc"
+      - ".github/workflows/deploy-academy-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Validate and deploy tutor-showos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Worker syntax
+        run: node --check cloudflare/worker.js
+
+      - name: Install Wrangler
+        run: npm install --global wrangler@4.170.0
+
+      - name: Dry-run production deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler deploy --dry-run --keep-vars
+
+      - name: Deploy production Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler deploy --keep-vars
