@@ -24,6 +24,7 @@ $Run = Join-Path $Root "run-agent.ps1"
 @'
 $ErrorActionPreference = "Stop"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$env:ACADEMY_AGENT_PORT = "8766"
 $env:ACADEMY_AGENT_TOKEN = [IO.File]::ReadAllText((Join-Path $Here ".agent-token")).Trim()
 try { & (Join-Path $Here ".venv\Scripts\python.exe") (Join-Path $Here "agent.py") }
 finally { Remove-Item Env:ACADEMY_AGENT_TOKEN -ErrorAction SilentlyContinue }
