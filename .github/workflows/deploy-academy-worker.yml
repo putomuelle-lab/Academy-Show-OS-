@@ -3,7 +3,7 @@ name: Deploy SHOW OS Academy Worker
 on:
   push:
     branches:
-      - fix/academy-login-api-main-20261206
+      - main
     paths:
       - "cloudflare/worker.js"
       - "wrangler.jsonc"
