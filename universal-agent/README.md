@@ -1,4 +1,4 @@
-# SHOW OS Universal Agent — Desktop Bridge
+# SHOW OS Academy Universal Agent — Desktop Bridge
 
 This repository contains its own independent copy of the local desktop bridge.
 It is not shared with the other SHOW OS application and does not depend on TinyFish.
@@ -6,7 +6,7 @@ It is not shared with the other SHOW OS application and does not depend on TinyF
 ## Current foundation (0.1.0)
 
 - Local-only HTTP service bound to `127.0.0.1`.
-- Bearer-token authentication via `SHOWOS_AGENT_TOKEN`.
+- Bearer-token authentication via `ACADEMY_AGENT_TOKEN`.
 - Screen capture endpoint.
 - Allowlisted mouse, typing, scroll and keyboard actions.
 - Every input action requires `approved: true`.
@@ -27,14 +27,14 @@ Set a unique secret locally (never commit it):
 
 ```bash
 # macOS/Linux
-export SHOWOS_AGENT_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export ACADEMY_AGENT_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 python agent.py
 ```
 
 PowerShell:
 
 ```powershell
-$env:SHOWOS_AGENT_TOKEN = [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+$env:ACADEMY_AGENT_TOKEN = [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
 python agent.py
 ```
 
