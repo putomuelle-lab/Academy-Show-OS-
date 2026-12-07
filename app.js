@@ -1,3 +1,77 @@
+/* SHOW OS Academy account gate: connects the visible login to the Cloudflare account API. */
+(function academyAuth(){
+ const API='/api/';
+ const $=id=>document.getElementById(id);
+ let mode='login';
+ const msg=$('authMessage');
+ function message(t){if(msg)msg.textContent=t}
+ function setMode(next){
+  mode=next;
+  $('authLoginTab').setAttribute('aria-pressed',String(mode==='login'));
+  $('authRegisterTab').setAttribute('aria-pressed',String(mode==='register'));
+  $('authInviteWrap').hidden=mode!=='register';
+  $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
+  $('authPassword').minLength=mode==='login'?1:10;
+  $('authSubmit').textContent=mode==='login'?'Entrar':'Crear cuenta';
+  message(mode==='register'?'El registro requiere un código de invitación válido.':'');
+ }
+ function showApp(user){
+  document.body.classList.add('auth-ok');
+  $('academyAuth').hidden=true;
+  const bar=$('academyUserBar');
+  if(bar)bar.innerHTML='<span>'+String(user.email||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' · '+String(user.roleLabel||user.role||'Cuenta')+'</span><button type="button" id="academyLogout">Cerrar sesión</button>';
+  $('academyLogout')?.addEventListener('click',logout);
+ }
+ function showGate(){document.body.classList.remove('auth-ok');$('academyAuth').hidden=false}
+ async function request(path,options={}){
+  const res=await fetch(API+path,{...options,cache:'no-store',headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const data=await res.json().catch(()=>({error:'Respuesta no válida del servidor.'}));
+  if(!res.ok)throw new Error(data.error||('Error HTTP '+res.status));
+  return data;
+ }
+ async function validate(){
+  const token=localStorage.getItem('showos_auth_token');
+  if(!token){showGate();return}
+  try{
+   const data=await request('me',{headers:{Authorization:'Bearer '+token}});
+   showApp(data.user);
+  }catch(e){
+   localStorage.removeItem('showos_auth_token');
+   showGate();
+   message('Tu sesión ha caducado. Inicia sesión de nuevo.');
+  }
+ }
+ async function logout(){
+  const token=localStorage.getItem('showos_auth_token');
+  try{if(token)await request('logout',{method:'POST',headers:{Authorization:'Bearer '+token},body:'{}'})}catch{}
+  localStorage.removeItem('showos_auth_token');
+  location.reload();
+ }
+ $('authLoginTab').addEventListener('click',()=>setMode('login'));
+ $('authRegisterTab').addEventListener('click',()=>setMode('register'));
+ $('authRetry').addEventListener('click',async()=>{
+  message('Comprobando API de acceso…');
+  try{const data=await request('health');message(data.ok?'Servicio de acceso operativo. Ya puedes iniciar sesión.':'Servicio no disponible.')}
+  catch(e){message('El servidor de acceso aún no responde: '+e.message+'. Si aparece 404, falta publicar el Worker de Cloudflare.')}
+ });
+ $('academyAuthForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('authEmail').value.trim().toLowerCase();
+  const password=$('authPassword').value;
+  const payload={email,password};
+  if(mode==='register')payload.inviteCode=$('authInvite').value;
+  $('authSubmit').disabled=true;message('Conectando con SHOW OS Academy…');
+  try{
+   const data=await request(mode==='login'?'login':'register',{method:'POST',body:JSON.stringify(payload)});
+   if(!data.token||!data.user)throw new Error('El servidor no ha devuelto una sesión válida.');
+   localStorage.setItem('showos_auth_token',data.token);
+   showApp(data.user);
+  }catch(err){message(err.message||'No se ha podido iniciar sesión.')}
+  finally{$('authSubmit').disabled=false}
+ });
+ setMode('login');
+ validate();
+})();
 
 const stages=[
 ['07:00','Nave · Preparación y carga',['Revisar orden de trabajo, plano, patch y listado de material.','Contar y registrar paneles, procesadores, receiving cards y cableado.','Comprobar números de lote/serie LED y separar cualquier panel con daño o comportamiento anómalo.','Verificar maleta obligatoria: multímetro adecuado, comprobador de red, herramientas aisladas, repuestos, EPI y etiquetado.','Inspeccionar conectores, cables y fibra; limpiar y proteger extremos.']],
