@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""SHOW OS Universal Agent — local desktop bridge (Windows/macOS/Linux).
+"""SHOW OS Academy Universal Agent — local desktop bridge (Windows/macOS/Linux).
 
 Safety model:
 - Binds to 127.0.0.1 only; never expose this port directly to the Internet.
-- Requires SHOWOS_AGENT_TOKEN on every API request.
+- Requires ACADEMY_AGENT_TOKEN on every API request.
 - No shell execution, arbitrary scripts, file deletion, or process launching.
 - Every input action requires explicit approved=true from the trusted client.
 """
@@ -13,8 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 HOST = "127.0.0.1"
-PORT = int(os.environ.get("SHOWOS_AGENT_PORT", "8765"))
-TOKEN = os.environ.get("SHOWOS_AGENT_TOKEN", "")
+PORT = int(os.environ.get("ACADEMY_AGENT_PORT", "8765"))
+TOKEN = os.environ.get("ACADEMY_AGENT_TOKEN", "")
 MAX_BODY = 16_384
 ALLOWED_HOTKEYS = {
     ("ctrl", "s"), ("ctrl", "o"), ("ctrl", "z"), ("ctrl", "y"),
@@ -45,7 +45,7 @@ def response(handler, status, payload):
     handler.wfile.write(raw)
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "SHOWOS-Agent/0.1"
+    server_version = "SHOWOS-Academy-Agent/0.1"
     def log_message(self, fmt, *args):
         print("[SHOWOS-Agent]", fmt % args)
 
@@ -60,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/v1/health":
             return response(self, 200, {
-                "ok": True, "agent": "SHOW OS Universal Agent",
+                "ok": True, "agent": "SHOW OS Academy Universal Agent",
                 "version": "0.1.0", "platform": platform.platform(),
                 "desktop_control": pyautogui is not None,
                 "control_error": IMPORT_ERROR or None,
@@ -127,6 +127,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     if not TOKEN:
-        raise SystemExit("Set SHOWOS_AGENT_TOKEN to a long random secret before starting.")
-    print(f"SHOW OS Universal Agent listening on http://{HOST}:{PORT}")
+        raise SystemExit("Set ACADEMY_AGENT_TOKEN to a long random secret before starting.")
+    print(f"SHOW OS Academy Universal Agent listening on http://{HOST}:{PORT}")
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
