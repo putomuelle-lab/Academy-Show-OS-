@@ -73,6 +73,31 @@
  validate();
 })();
 
+window.runAcademyBrowserRead = async function runAcademyBrowserRead() {
+ const token = document.getElementById('academyBrowserToken')?.value.trim();
+ const url = document.getElementById('academyBrowserUrl')?.value.trim();
+ const status = document.getElementById('academyBrowserStatus');
+ const output = document.getElementById('academyBrowserOutput');
+ if (!status || !output) return;
+ if (!token) { status.textContent = 'Introduce el token del servicio local.'; return; }
+ if (!url) { status.textContent = 'Introduce una URL pública autorizada.'; return; }
+ status.textContent = 'Consultando en modo de solo lectura…';
+ output.textContent = '';
+ try {
+  const response = await fetch('http://127.0.0.1:8789/v1/read', {
+   method: 'POST',
+   headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+   body: JSON.stringify({ url, timeoutMs: 15000 })
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  status.textContent = 'Lectura completada · tarea ' + data.taskId;
+  output.textContent = JSON.stringify(data.result || data, null, 2);
+ } catch (error) {
+  status.textContent = 'No se pudo completar: ' + String(error.message || error) + '. Comprueba el servicio local y el origen autorizado.';
+ }
+};
+
 window.loadAgentCapabilities = async function loadAgentCapabilities() {
  const status = document.getElementById('agentCapabilityStatus');
  const output = document.getElementById('agentCapabilities');
