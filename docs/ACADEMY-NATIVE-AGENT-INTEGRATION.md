@@ -36,3 +36,4 @@ Incorporar un agente de investigación y automatización a Academy para ayudar a
 
 ## Entrega de la beta
 La beta se acepta cuando el tutor cita fuentes, Browser Lab opera en allowlist, las prácticas son reproducibles, los permisos por rol pasan tests y las acciones sensibles quedan bloqueadas o requieren aprobación. No desplegar en producción sin pruebas del Worker y del frontend.
+\n\n## Integración inicial añadida a la rama\n\nLa rama incorpora el mismo runtime y contrato que SHOW OS, una política RBAC alineada con los roles reales `student`, `professor`, `evaluator` y `admin`, y el panel Academy para consultar permisos. El Worker expone `GET /api/agent/health` (estado de la base) y `GET /api/agent/capabilities` (requiere sesión Bearer válida y devuelve solo capacidades del rol). Estas rutas son de descubrimiento/solo lectura; no ejecutan acciones ni controlan equipos. CI comprueba las pruebas del runtime y la sintaxis de app.js y Worker.\n
