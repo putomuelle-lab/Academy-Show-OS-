@@ -2,7 +2,7 @@ name: Academy Native Agent CI
 on:
   pull_request:
     paths:
-      - "native-agent/**"
+      - "native-agent/**"\n      - "docs/**"
       - "app.js"
       - "index.html"
       - "cloudflare/**"
