@@ -283,6 +283,38 @@ async function handleAccounts(request, env, cors, url, origin) {
 }
 
 
+const ACADEMY_AGENT_CAPABILITIES = {
+  student: ["research:public", "browser:read", "practice:simulate", "evidence:submit"],
+  professor: ["research:public", "browser:read", "practice:simulate", "practice:create", "evidence:review"],
+  evaluator: ["research:public", "browser:read", "practice:simulate", "evidence:review", "assessment:issue"],
+  admin: ["agent:configure", "connector:manage", "audit:read", "user:manage"]
+};
+const ACADEMY_AGENT_EQUIPMENT = {
+  LX: ["DMX512", "RDM", "Art-Net", "sACN", "OSC", "MIDI", "GDTF", "MVR"],
+  SO: ["OSC", "MIDI", "AES70/OCA", "SNMP", "manufacturer-approved console/DSP APIs"],
+  VIDEO: ["REST/HTTP", "documented TCP/serial", "PJLink", "VISCA", "NDI", "official processor/matrix/media-server APIs"],
+  INFRA: ["SNMP", "allowlisted SSH", "Modbus/TCP", "official APIs"]
+};
+async function handleAcademyAgentApi(request, env, cors, path) {
+  if (request.method !== "GET") return json({ error: "Método no permitido." }, 405, { ...cors, Allow: "GET, OPTIONS" });
+  if (path === "/api/agent/health") {
+    return json({ ok: true, service: "SHOW OS TINYFISH · BY MUELLE", protocol: "showos-agent/v1", status: "foundation_not_deployed", execution: "read-only-capabilities" }, 200, cors);
+  }
+  if (path !== "/api/agent/capabilities") return json({ error: "Ruta de agente no encontrada." }, 404, cors);
+  const user = await accountSession(request, env);
+  if (!user) return json({ error: "Inicia sesión para consultar las capacidades del agente." }, 401, cors);
+  return json({
+    ok: true,
+    protocol: "showos-agent/v1",
+    status: "foundation_not_deployed",
+    role: user.role,
+    capabilities: ACADEMY_AGENT_CAPABILITIES[user.role] || [],
+    equipmentDomains: ACADEMY_AGENT_EQUIPMENT,
+    restrictions: ["No live hardware writes", "No student control of physical equipment", "No credential or secret export", "No automatic grade or certification changes"],
+    note: "Capability discovery only. Runtime actions are not enabled by this endpoint."
+  }, 200, cors);
+}
+
 function allowByRateLimit(ip) {
   const now = Date.now();
   const windowMs = 10 * 60 * 1000;
@@ -310,6 +342,7 @@ export default {
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (ACCOUNT_PATHS.has(url.pathname)) return handleAccounts(request, env, cors, url, origin);
+    if (url.pathname.startsWith("/api/agent/")) return handleAcademyAgentApi(request, env, cors, url.pathname);
     if (url.pathname.startsWith("/api/tinyfish/")) return json({ error: "La integración anterior ha sido retirada. Utiliza SHOW OS Universal Agent." }, 410, cors);
     if (url.pathname !== "/api/tutor") return json({ error: "Ruta no encontrada." }, 404, cors);
     if (request.method !== "POST") return json({ error: "Método no permitido. Utiliza POST." }, 405, { ...cors, Allow: "POST, OPTIONS" });
