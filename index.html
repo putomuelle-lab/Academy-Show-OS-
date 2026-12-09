@@ -70,8 +70,12 @@ body:not(.auth-ok) .shell{display:none!important}
 <div class="card span12" style="margin-top:12px">
 <h3>Browser Lab · Investigación local de solo lectura</h3>
 <p class="muted">Consulta manuales públicos mediante el servicio local aislado. No pulsa botones, no envía formularios ni descarga archivos. El token no se guarda en el navegador.</p>
-<label for="academyBrowserToken">Token del servicio local</label>
-<input id="academyBrowserToken" class="field" type="password" autocomplete="off" placeholder="Token local de SHOW OS Browser">
+<label for="academyPairingCode">Código de vinculación de un solo uso (5 minutos)</label>
+<input id="academyPairingCode" class="field" type="password" autocomplete="off" placeholder="Código generado desde el equipo local">
+<label for="academyDeviceName" style="margin-top:8px">Nombre de este dispositivo</label>
+<input id="academyDeviceName" class="field" type="text" maxlength="80" value="SHOW OS Academy browser">
+<div class="actions"><button class="btn secondary" type="button" onclick="pairAcademyBrowser()">Vincular este navegador</button><span id="academyPairingStatus" class="muted" aria-live="polite"></span></div>
+<p class="muted">El token limitado se mantiene solo en memoria de esta página y no se guarda en localStorage.</p>
 <label for="academyBrowserUrl" style="margin-top:8px">URL pública autorizada</label>
 <input id="academyBrowserUrl" class="field" type="url" value="https://docs.novastar.tech/" placeholder="https://fabricante.com/manual">
 <div class="actions"><button class="btn secondary" type="button" onclick="runAcademyBrowserRead()">Leer página</button><span id="academyBrowserStatus" class="muted" aria-live="polite"></span></div>
