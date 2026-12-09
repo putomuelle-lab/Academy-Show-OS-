@@ -21,7 +21,7 @@
       "evidence:review",
       "assessment:issue"
     ],
-    "administrator": [
+    "admin": [
       "agent:configure",
       "connector:manage",
       "audit:read",
