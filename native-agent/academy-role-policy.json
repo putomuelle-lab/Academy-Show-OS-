@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "roles": {
+    "student": [
+      "research:public",
+      "browser:read",
+      "practice:simulate",
+      "evidence:submit"
+    ],
+    "professor": [
+      "research:public",
+      "browser:read",
+      "practice:simulate",
+      "practice:create",
+      "evidence:review"
+    ],
+    "evaluator": [
+      "research:public",
+      "browser:read",
+      "practice:simulate",
+      "evidence:review",
+      "assessment:issue"
+    ],
+    "administrator": [
+      "agent:configure",
+      "connector:manage",
+      "audit:read",
+      "user:manage"
+    ]
+  },
+  "deniedByDefault": [
+    "assessment:override",
+    "hardware:live-write",
+    "credential:read",
+    "secret:export"
+  ],
+  "rules": [
+    "Grades and certifications change only through authorized Academy backend endpoints.",
+    "Student practice never controls live equipment.",
+    "Role permissions are checked server-side; UI hiding is not authorization."
+  ]
+}
