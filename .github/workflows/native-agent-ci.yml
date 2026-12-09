@@ -1,0 +1,26 @@
+name: Academy Native Agent CI
+on:
+  pull_request:
+    paths:
+      - "native-agent/**"
+      - "app.js"
+      - "index.html"
+      - "cloudflare/**"
+      - ".github/workflows/native-agent-ci.yml"
+  push:
+    branches:
+      - "feature/academy-native-agent-20261209"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test native-agent/core/agent-core.test.mjs
+      - run: node --check app.js
+      - run: node --check cloudflare/worker.js
