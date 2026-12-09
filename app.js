@@ -73,13 +73,39 @@
  validate();
 })();
 
-window.runAcademyBrowserRead = async function runAcademyBrowserRead() {
- const token = document.getElementById('academyBrowserToken')?.value.trim();
+window.runAcademyBrowserRead = let academyBrowserDeviceToken = '';
+
+window.pairAcademyBrowser = async function pairAcademyBrowser() {
+ const code = document.getElementById('academyPairingCode')?.value.trim();
+ const name = document.getElementById('academyDeviceName')?.value.trim() || 'SHOW OS Academy browser';
+ const status = document.getElementById('academyPairingStatus');
+ if (!status) return;
+ if (!code) { status.textContent = 'Introduce el código de vinculación de un solo uso.'; return; }
+ status.textContent = 'Vinculando navegador…';
+ try {
+  const response = await fetch('http://127.0.0.1:8789/v1/pairing/exchange', {
+   method: 'POST',
+   headers: { 'Content-Type': 'application/json' },
+   body: JSON.stringify({ code, deviceName: name })
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  academyBrowserDeviceToken = data.token;
+  const input = document.getElementById('academyPairingCode');
+  if (input) input.value = '';
+  status.textContent = 'Navegador vinculado · permisos: ' + data.scopes.join(', ') + ' · caduca ' + data.expiresAt;
+ } catch (error) {
+  status.textContent = 'No se pudo vincular: ' + String(error.message || error);
+ }
+};
+
+async function runAcademyBrowserRead() {
+ const token = academyBrowserDeviceToken;
  const url = document.getElementById('academyBrowserUrl')?.value.trim();
  const status = document.getElementById('academyBrowserStatus');
  const output = document.getElementById('academyBrowserOutput');
  if (!status || !output) return;
- if (!token) { status.textContent = 'Introduce el token del servicio local.'; return; }
+ if (!token) { status.textContent = 'Vincula primero este navegador con el código de un solo uso.'; return; }
  if (!url) { status.textContent = 'Introduce una URL pública autorizada.'; return; }
  status.textContent = 'Consultando en modo de solo lectura…';
  output.textContent = '';
