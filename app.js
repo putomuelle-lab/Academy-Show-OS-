@@ -73,6 +73,35 @@
  validate();
 })();
 
+window.loadAgentCapabilities = async function loadAgentCapabilities() {
+ const status = document.getElementById('agentCapabilityStatus');
+ const output = document.getElementById('agentCapabilities');
+ const token = localStorage.getItem('showos_auth_token');
+ if (!status || !output) return;
+ if (!token) { status.textContent = 'Inicia sesión para consultar tus permisos.'; return; }
+ status.textContent = 'Consultando permisos del backend…';
+ try {
+  const response = await fetch('/api/agent/capabilities', {
+   method: 'GET', cache: 'no-store',
+   headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' }
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  output.textContent = JSON.stringify({
+   protocolo: data.protocol,
+   estado: data.status,
+   rol: data.role,
+   capacidades: data.capabilities,
+   dominiosDeEquipo: data.equipmentDomains,
+   restricciones: data.restrictions,
+   nota: data.note
+  }, null, 2);
+  status.textContent = 'Permisos cargados desde Academy.';
+ } catch (error) {
+  status.textContent = 'No se pudieron consultar los permisos: ' + String(error.message || error);
+ }
+};
+
 const stages=[
 ['07:00','Nave · Preparación y carga',['Revisar orden de trabajo, plano, patch y listado de material.','Contar y registrar paneles, procesadores, receiving cards y cableado.','Comprobar números de lote/serie LED y separar cualquier panel con daño o comportamiento anómalo.','Verificar maleta obligatoria: multímetro adecuado, comprobador de red, herramientas aisladas, repuestos, EPI y etiquetado.','Inspeccionar conectores, cables y fibra; limpiar y proteger extremos.']],
 ['10:00','Venue · Replanteo y montaje',['Validar estructura, cargas, puntos de anclaje y plan de montaje con el responsable competente.','Replantear medidas, orientación, numeración y sentido de señal antes de colgar o apilar.','Manipular módulos por bastidor y asas; no apoyar ni rozar la superficie LED. Evitar presión sobre diodos.','Planificar distribución monofásica/trifásica con electricista responsable: cargas, protecciones, balanceo y sección según normativa/proyecto.','Trazar fibra CVT4K respetando radio mínimo, limpieza, identificación y rutas protegidas.']],
