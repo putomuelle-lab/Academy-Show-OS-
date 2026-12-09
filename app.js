@@ -73,7 +73,7 @@
  validate();
 })();
 
-window.runAcademyBrowserRead = let academyBrowserDeviceToken = '';
+let academyBrowserDeviceToken = '';
 
 window.pairAcademyBrowser = async function pairAcademyBrowser() {
  const code = document.getElementById('academyPairingCode')?.value.trim();
@@ -99,7 +99,7 @@ window.pairAcademyBrowser = async function pairAcademyBrowser() {
  }
 };
 
-async function runAcademyBrowserRead() {
+window.runAcademyBrowserRead = async function runAcademyBrowserRead() {
  const token = academyBrowserDeviceToken;
  const url = document.getElementById('academyBrowserUrl')?.value.trim();
  const status = document.getElementById('academyBrowserStatus');
