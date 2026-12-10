@@ -158,12 +158,27 @@ async function handleAccounts(request, env, cors, url, origin) {
         const email = String(body.email || "").trim().toLowerCase();
         const password = String(body.password || "");
         if (!accountValidEmail(email) || !password) return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        const now = Date.now();
+        const ipHash = await accountSha256(request.headers.get("CF-Connecting-IP") || "unknown");
+        const emailHash = await accountSha256(email);
+        await env.DB.prepare("DELETE FROM account_login_attempts WHERE attempted_at<?").bind(now - 24 * 60 * 60 * 1000).run();
+        const recent = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM account_login_attempts WHERE attempted_at>? AND (ip_hash=? OR email_hash=?)"
+        ).bind(now - 15 * 60 * 1000, ipHash, emailHash).first();
+        if (Number(recent?.n || 0) >= 10) return json({ error: "Demasiados intentos. Espera 15 minutos antes de volver a intentarlo." }, 429, cors);
         const row = await env.DB.prepare(
           "SELECT id,email,password_hash,salt,role,active FROM users WHERE email=?"
         ).bind(email).first();
-        if (!row || !row.active) return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        if (!row || !row.active) {
+          await env.DB.prepare("INSERT INTO account_login_attempts(ip_hash,email_hash,attempted_at) VALUES(?,?,?)").bind(ipHash, emailHash, now).run();
+          return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        }
         const candidate = await accountPasswordHash(password, row.salt);
-        if (candidate !== row.password_hash) return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        if (candidate !== row.password_hash) {
+          await env.DB.prepare("INSERT INTO account_login_attempts(ip_hash,email_hash,attempted_at) VALUES(?,?,?)").bind(ipHash, emailHash, now).run();
+          return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        }
+        await env.DB.prepare("DELETE FROM account_login_attempts WHERE ip_hash=? OR email_hash=?").bind(ipHash, emailHash).run();
         const user = { id: row.id, email: row.email, role: row.role };
         const token = await accountIssueSession(user, env);
         return json({ token, user: accountPublicUser(user) }, 200, cors);

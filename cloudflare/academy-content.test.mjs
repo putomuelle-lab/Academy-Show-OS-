@@ -6,6 +6,10 @@ import vm from "node:vm";
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const campusSource = readFileSync(new URL("../campus-data.js", import.meta.url), "utf8");
 const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const worker = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
+const migration = readFileSync(new URL("./migrations/0001_accounts_progress.sql", import.meta.url), "utf8");
+const deployScript = readFileSync(new URL("../scripts/deploy-ionos.cjs", import.meta.url), "utf8");
+const ionosWorkflow = readFileSync(new URL("../.github/workflows/deploy-ionos.yml", import.meta.url), "utf8");
 const guideLine = app.split("\n")[0];
 const prefix = "const lessonGuides = ";
 assert.ok(guideLine.startsWith(prefix), "lesson guide catalogue must be the first app declaration");
@@ -61,4 +65,30 @@ test("simulation, operational stages and equipment catalogue are available", () 
   assert.equal(data.cases.length, 5);
   assert.equal(data.curriculum.length, 5);
   assert.ok(data.devices.length >= 10);
+});
+
+test("account login and per-user cloud progress are wired without persistent browser tokens", () => {
+  for (const id of ["academyAuthForm", "authLoginTab", "authRegisterTab", "authEmail", "authPassword", "authInvite", "authSubmit", "authRetry", "authMessage"]) {
+    assert.ok(index.includes('id="' + id + '"'), "missing account UI element " + id);
+  }
+  assert.ok(app.includes('const ACADEMY_AUTH_API = "/api"'));
+  assert.ok(app.includes("sessionStorage.setItem(ACADEMY_SESSION_KEY"));
+  assert.ok(app.includes("sessionStorage.removeItem(ACADEMY_SESSION_KEY"));
+  assert.ok(!app.includes("localStorage.setItem(ACADEMY_SESSION_KEY"));
+  assert.ok(app.includes('academyApi("/me")'));
+  assert.ok(app.includes('academyApi("/progress")'));
+  assert.ok(app.includes('method:"PUT",body:{progress:academyProgressPayload()}'));
+  assert.ok(worker.includes('path === "/api/login"'));
+  assert.ok(worker.includes('path === "/api/progress"'));
+  assert.ok(worker.includes("sanitizeCourseProgress(p.courseProgress)"));
+});
+
+test("D1 baseline and manual deployment cover all required account tables", () => {
+  for (const table of ["users", "sessions", "progress", "account_login_attempts"]) {
+    assert.ok(migration.includes("CREATE TABLE IF NOT EXISTS " + table), "missing D1 table " + table);
+  }
+  assert.ok(worker.includes("account_login_attempts"));
+  assert.ok(deployScript.includes('const files = ["index.html", "app.js", "campus-data.js", "styles.css"]'));
+  assert.ok(!deployScript.includes("tinyfish.js"));
+  assert.ok(ionosWorkflow.includes("path: deploy-backup/"));
 });

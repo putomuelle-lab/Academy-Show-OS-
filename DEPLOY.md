@@ -1,130 +1,114 @@
-# Publicación v1.2 — SHOW OS CAMPUS
+# SHOW OS CAMPUS — publicación y configuración beta v1.10
 
-## Dirección pública
+## Arquitectura actual
 
-La dirección objetivo del campus es:
+- Web estática en IONOS: `index.html`, `app.js`, `campus-data.js` y `styles.css`.
+- API de cuentas, progreso y tutor en Cloudflare Worker: `cloudflare/worker.js`.
+- Validador de progreso compartido: `cloudflare/progress-schema.mjs`.
+- Base de datos Cloudflare D1: `showos-campus-db`, binding `DB`.
+- Dominio objetivo: `https://academy.muelleaudiovisuales.com/`.
 
-`https://academy.muelleaudiovisuales.com/`
+La interfaz carga primero `campus-data.js` y después `app.js`. No publiques solo el HTML: el flujo SFTP debe transferir los cuatro activos estáticos y verificar su SHA-256.
 
-El subdominio debe estar conectado en IONOS a la carpeta `/show-os-campus/`, y el archivo de entrada debe quedar exactamente en `/show-os-campus/index.html`. El destino que has confirmado es esa carpeta.
+## Antes de desplegar cuentas y sincronización
 
-En IONOS: **Menú → Dominios & SSL → academy.muelleaudiovisuales.com → Destino**. Anota la ruta exacta del directorio. Si el subdominio todavía no está conectado al espacio web, conéctalo primero a una carpeta dedicada al campus y comprueba que el estado figure como Activo. No cambies DNS ni la carpeta de otros dominios.
+El Worker necesita las tablas D1 `users`, `sessions`, `progress` y `account_login_attempts`. La migración idempotente está en:
 
-## IONOS: publicación segura
+`cloudflare/migrations/0001_accounts_progress.sql`
 
-El flujo de GitHub Actions publica únicamente el archivo `index.html` en el directorio configurado. Antes de sustituir un `index.html` existente, lo guarda como artefacto de respaldo durante 30 días.
+1. En Cloudflare Dashboard → D1 → `showos-campus-db`, inspecciona el esquema actual y conserva una copia antes de modificar una base existente.
+2. Si faltan estas tablas, ejecuta el workflow manual **Apply Academy D1 schema migration** desde la rama revisada. Escribe exactamente `APPLY D1 MIGRATION` en la confirmación.
+3. No ejecutes la migración sobre una base con un esquema distinto sin comparar antes sus columnas, índices y relaciones. El workflow no se ejecuta automáticamente.
+4. Comprueba en D1 que las tablas e índices existen. Esta migración no crea usuarios ni cambia las credenciales existentes.
 
-1. Comprueba que el destino del subdominio sea una carpeta dedicada al campus.
-2. Asegúrate de que la cuenta SFTP puede escribir en esa carpeta.
-3. En GitHub, configura los secretos y la variable descritos en la sección «Publicación automática a IONOS desde GitHub».
-4. Ejecuta el flujo manual **Actions → Publicar SHOW OS CAMPUS en IONOS → Run workflow**.
-5. Solo considera publicada la web cuando el flujo termine en verde y puedas abrir `https://academy.muelleaudiovisuales.com/`.
+El repositorio no ha aplicado esta migración a producción desde esta rama.
 
-El flujo comprueba la huella SHA-256 del servidor IONOS y la integridad del archivo transferido. Si el destino no existe, no se publica. Si falla la comprobación después del cambio, intenta restaurar el archivo anterior.
+## Secretos y variables de Cloudflare
 
-## Mejoras incluidas en v1.1
+En Workers & Pages → `tutor-showos` → Settings → Variables and Secrets:
 
-- Buscador del catálogo y resumen de cursos/lecciones.
-- Guarda el curso abierto mientras marcas lecciones.
-- Copia de seguridad exportable e importable del progreso.
-- La evaluación local es solo orientativa: no aprueba ni modifica el expediente.
-- Al abrir v1.1 por primera vez, las notas/aprobados del esquema anterior se guardan como copia local no verificada y se retiran del expediente activo.
-- Prueba de salud del Worker desde el simulador.
-- Diploma identificado como vista previa no verificable.
-- Mejoras de accesibilidad y validación del almacenamiento local.
-
-## Cloudflare: actualizar el tutor
-
-1. Cloudflare Dashboard → Workers & Pages → `show-os-tutor`.
-2. Abre Edit code / Quick edit.
-3. Sustituye el código completo por `cloudflare/worker.js` de este repositorio.
-4. Pulsa Save and Deploy.
-
-## Variables y secretos
-
-En `show-os-tutor` → Settings → Variables and Secrets:
-
-| Nombre | Tipo | Valor |
+| Nombre | Tipo | Uso |
 |---|---|---|
-| `OPENAI_API_KEY` | Secret | Clave del proyecto OpenAI |
-| `SHOWOS_BETA_CODE` | Secret | Código privado aleatorio de al menos 16 caracteres |
-| `OPENAI_MODEL` | Text | `gpt-6.1-sol` |
+| `OPENAI_API_KEY` | Secret | Tutor IA mediante Responses API |
+| `SHOWOS_BETA_CODE` | Secret | Acceso privado al tutor |
+| `ADMIN_SETUP_KEY` | Secret | Bootstrap de la primera cuenta administradora |
+| `STUDENT_INVITE_CODE` | Secret | Código de invitación para registros de alumnos |
+| `OPENAI_MODEL` | Text | Modelo habilitado para el proyecto |
 | `ALLOWED_ORIGIN` | Text | `https://academy.muelleaudiovisuales.com` |
 
-No pegues la clave OpenAI ni el código beta en GitHub, el HTML, capturas o conversaciones.
+El binding D1 `DB` debe apuntar a `showos-campus-db` según `wrangler.jsonc`. Nunca guardes claves en HTML, JavaScript, GitHub commits o capturas.
 
-## Conectar y comprobar
+El tutor IA usa una API externa y puede generar consumo facturable. El modo de estudio, catálogo y progreso local no necesitan llamar al tutor.
 
-En SHOW OS CAMPUS → Simulador IA:
-- Pega la URL real de tu Worker terminada en `/api/tutor`.
-- Introduce el código beta guardado como secreto.
-- Pulsa Guardar conexión y después Probar conexión.
-- La prueba de salud solo comprueba que el Worker responde. Para confirmar la evaluación real se necesita el código beta correcto, el secreto OpenAI y un modelo habilitado.
+## Bootstrap y acceso
+
+La primera cuenta administradora se crea una sola vez. Ejemplo de forma, sustituyendo los marcadores desde un terminal seguro:
+
+```sh
+curl -sS -X POST https://academy.muelleaudiovisuales.com/api/admin/bootstrap \
+  -H "Origin: https://academy.muelleaudiovisuales.com" \
+  -H "Content-Type: application/json" \
+  -d '{"setupKey":"<ADMIN_SETUP_KEY>","email":"<ADMIN_EMAIL>","password":"<PASSWORD_DE_14_O_MAS_CARACTERES>"}'
+```
+
+Después de existir un administrador, el endpoint de bootstrap rechaza nuevas altas. El administrador puede crear perfiles de profesor y técnico evaluador mediante el endpoint protegido correspondiente. El registro público, cuando está habilitado, crea solo perfil de alumno y exige `STUDENT_INVITE_CODE`.
+
+La web mantiene el token de sesión en `sessionStorage` (ámbito de pestaña), no en `localStorage`. El Worker almacena únicamente el hash del token de sesión. El progreso de cursos se sincroniza por cuenta a través de `/api/progress`.
+
+## Publicación del Worker
+
+El Worker incluye un import local de `cloudflare/progress-schema.mjs`; Wrangler lo empaqueta durante el despliegue.
+
+1. Comprueba que D1 está migrada y que los secretos anteriores están configurados.
+2. Ejecuta **Deploy SHOW OS Academy Worker** desde la rama aprobada.
+3. Comprueba el resultado de Wrangler y consulta:
+   - `GET /api/health`
+   - `GET /api/agent/health`
+4. Realiza una prueba de login con una cuenta de prueba, carga `/api/me`, marca una lección y confirma que `/api/progress` guarda y devuelve el progreso.
+5. Comprueba logout, expiración y rechazo de sesiones revocadas.
+
+No se considera aceptado el despliegue solo porque el endpoint de salud responda.
+
+## Publicación de los activos estáticos en IONOS
+
+El workflow **Publicar SHOW OS CAMPUS en IONOS** publica el conjunto completo:
+
+- `index.html`
+- `app.js`
+- `campus-data.js`
+- `styles.css`
+
+El script verifica la huella SSH oficial de IONOS, guarda una copia local de cada archivo existente, sube a nombres temporales, instala el conjunto y compara SHA-256. Si falla una transferencia o verificación, intenta restaurar todos los archivos previos.
+
+Requisitos GitHub Actions:
+
+- Secrets `IONOS_SFTP_USER` y `IONOS_SFTP_PASSWORD`, o la clave privada SFTP y su passphrase.
+- `IONOS_REMOTE_DIR` solo si la raíz SFTP visible no es la carpeta del campus.
+- El job de publicación está limitado a `main`; no se publica desde esta rama de desarrollo.
+
+Tras la publicación, comprueba los cuatro archivos, la carga en móvil/escritorio y el login desde una cuenta de prueba.
 
 ## Pruebas de aceptación
 
-- La página carga en móvil y ordenador.
-- Se muestran los siete cursos y funciona el buscador.
-- Se puede marcar una lección y exportar/importar el progreso.
-- El Worker responde al GET de salud.
-- Una llamada IA real devuelve feedback y rúbrica.
-- Un error de conexión nunca cuenta como aprobado.
+- Se muestran los siete cursos, 34 unidades y 102 clases guiadas.
+- Cada guía presenta objetivo, explicación, pasos, errores, pregunta, respuesta, práctica, evidencia, criterio de aceptación y fuente.
+- El buscador, la apertura de unidades y las casillas de progreso funcionan.
+- Un alumno puede iniciar sesión, marcar lecciones y sincronizar el expediente entre sesiones.
+- Los perfiles y endpoints protegidos rechazan permisos no autorizados.
+- El Worker devuelve errores controlados cuando faltan D1, secretos o sesión.
+- El tutor IA devuelve rúbrica estructurada cuando la clave y el modelo están habilitados.
+- La vista de diploma permanece identificada como vista previa hasta que exista evaluación revisada y emisión/verificación real.
 
-## Límites conocidos
+## Límites que siguen abiertos
 
-- El progreso es local al navegador. La copia exportar/importar permite trasladarlo manualmente; no hay sincronización en nube.
-- La evaluación local es orientativa y no acredita niveles. La copia de progreso importa/exporta únicamente lecciones marcadas; no transfiere notas ni aprobados. La aprobación del tutor conectado también requiere revisión académica humana.
-- El diploma es una acreditación privada, no un título oficial ni una certificación de fabricante.
-- El catálogo describe programas; no incluye por sí solo clases completas, docente, equipos, prácticas contratadas ni tutoría individual.
+- No hay OAuth de Google/LinkedIn conectado.
+- La sincronización de progreso no equivale a evaluación docente.
+- No existe todavía flujo completo de entrega de evidencias, revisión por instructor, evaluación final persistente ni emisión/verificación de certificados.
+- Las 102 guías son material didáctico escrito; no sustituyen vídeos, docente, laboratorio real, prácticas supervisadas ni revisión técnica final.
+- La acreditación SHOW OS sería privada, no oficial ni equivalente a una certificación de fabricante.
+- El tutor usa OpenAI; el resto del catálogo y progreso no necesita ese servicio.
+- Esta rama sigue siendo desarrollo. No se ha desplegado aquí a IONOS ni a Cloudflare ni se ha aplicado la migración D1.
 
+## Seguridad de publicación
 
-## Publicación automática a IONOS desde GitHub
-
-El repositorio incluye un despliegue manual para publicar la web en IONOS mediante SFTP:
-
-- Dirección pública: `https://academy.muelleaudiovisuales.com/`
-- Servidor SFTP: `access-5021514183.webspace-host.com`
-- Puerto: `22`
-- Protocolo: SFTP
-- Archivo que se publica: únicamente `index.html`.
-- Destino remoto confirmado: `/show-os-campus/index.html` (el script sube el archivo al directorio `/show-os-campus/`).
-- Antes de sustituirlo, el proceso guarda el archivo anterior como artefacto descargable de GitHub Actions durante 30 días.
-- La conexión verifica la huella SHA-256 contra las huellas IONOS admitidas. Si no coincide, se rechaza la conexión.
-
-### Configuración inicial
-
-En GitHub, abre el repositorio → **Settings → Secrets and variables → Actions**.
-
-En **Repository secrets**, crea:
-
-| Nombre | Valor |
-|---|---|
-| `IONOS_SFTP_USER` | Nombre de usuario SFTP de IONOS |
-| `IONOS_SFTP_PASSWORD` | Contraseña del usuario SFTP |
-
-El destino confirmado es `/show-os-campus`. El proceso utiliza esa ruta por defecto, por lo que no hace falta crear la variable `IONOS_REMOTE_DIR` si el usuario SFTP puede acceder a esa carpeta desde la raíz del alojamiento. Si la cuenta SFTP está restringida en IONOS para que `/show-os-campus` sea su propia raíz visible, crea en **Variables** `IONOS_REMOTE_DIR` con valor `/`.
-
-No introduzcas contraseñas en archivos del repositorio, incidencias ni conversaciones.
-
-### Ejecutar la publicación
-
-1. Abre la pestaña **Actions** del repositorio.
-2. Selecciona **Publicar SHOW OS CAMPUS en IONOS**.
-3. Pulsa **Run workflow**, elige la rama `main` y confirma.
-4. Comprueba que el resultado aparece en verde y visita `https://academy.muelleaudiovisuales.com/`.
-
-Esta publicación solo actualiza la web estática. No despliega el Worker de Cloudflare.
-
-
-## Comprobar SFTP antes de publicar
-
-He añadido una prueba de solo lectura para verificar credenciales, huella oficial del servidor y acceso a la carpeta `/show-os-campus` sin cambiar archivos.
-
-1. Abre **Actions → Comprobar conexión SFTP IONOS**.
-2. Pulsa **Run workflow** en la rama `main`.
-3. El resultado correcto indicará que la carpeta es accesible y si ya existe `index.html`.
-4. Solo después ejecuta **Actions → Publicar SHOW OS CAMPUS en IONOS**.
-
-Si la cuenta SFTP está limitada directamente a la carpeta `show-os-campus`, configura la variable `IONOS_REMOTE_DIR` como `/` en GitHub. En caso contrario, deja la variable vacía y se utilizará `/show-os-campus`.
-
-La prueba de conexión no sube, borra ni modifica ningún archivo.
+No publiques secretos en el repositorio. Usa cuentas de prueba y datos no sensibles. Antes de aplicar migraciones o desplegar el Worker, conserva respaldo de D1 y configura rollback. No habilites acciones de control físico ni escritura de negocio hasta completar permisos, aprobación humana, auditoría y pruebas end-to-end.
