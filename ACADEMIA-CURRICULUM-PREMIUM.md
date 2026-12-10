@@ -1,6 +1,6 @@
 # SHOW OS CAMPUS — Programa académico premium
 
-**Versión de diseño:** 10 de diciembre de 2026 · v1.8  
+**Versión de diseño:** 10 de diciembre de 2026 · v1.9  
 **Entidad formativa:** SHOW OS By Muelle  
 **Precio objetivo de diseño:** 1.500 € por curso (propuesta; no es una tarifa publicada ni una matrícula abierta).
 
@@ -8,7 +8,7 @@
 
 El precio solo sería defendible si el curso contratado ofrece más que vídeos y un chatbot: entre 36 y 64 horas de trabajo guiado; prácticas supervisadas sobre hardware real o laboratorio equivalente; acceso a simuladores y plantillas de producción; corrección individual de entregables por un técnico instructor; tutoría de dudas; evaluación práctica con rúbrica; feedback escrito y una oportunidad de reevaluación. Las horas, el acceso a equipos, las fechas y los servicios incluidos deben aparecer por escrito antes de venderse.
 
-La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. Los cursos 03 y 04 incorporan 15 guías completas cada uno, el Curso 05 incorpora 12 y el Curso 06 incorpora 15. El Curso 07 conserva su programa, prácticas y evidencias. Quedan 15 lecciones por desarrollar y revisar. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
+La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. La versión beta 1.9 incorpora 102 guías de lección para los siete cursos: 15 en cada curso salvo el Curso 05, que contiene 12. Cada guía incluye objetivo, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación. El material escrito no sustituye vídeos, acceso a hardware, docencia, revisión editorial final ni evaluación práctica supervisada. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
 
 ## Catálogo de cursos
 
@@ -576,7 +576,7 @@ La guía es material formativo de apoyo, no una autorización para intervenir en
 
 ### Estado de los demás cursos
 
-El Curso 07 mantiene su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 15 lecciones todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
+Los siete cursos disponen ahora de guías escritas para sus 102 lecciones. Quedan pendientes la revisión editorial y técnica final por instructores, la validación de enlaces/manuales por versión, la producción audiovisual, los archivos de laboratorio, los simuladores completos y la ejecución de prácticas supervisadas antes de abrir matrícula.
 
 ## Requisitos académicos comunes
 
@@ -744,3 +744,49 @@ Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase inc
 - Criterios para detener el trabajo y escalar a SAT/fabricante.
 
 **Fuente oficial de referencia:** [NovaStar · documentación y descargas](https://www.novastar.tech/downloads/). Los perfiles térmicos, parámetros eléctricos, pinouts y repuestos deben proceder de la documentación exacta de cada módulo y revisión. Las prácticas se limitan a bancos aislados y de baja tensión autorizados; no incluyen intervención en primario de red, fuentes energizadas ni anulación de protecciones.
+
+
+## Material didáctico incorporado en v1.9
+
+### Curso 07 — Diseño técnico integral de festival: rider, redundancia y dirección de vídeo
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Briefing, site survey y rider**
+- Traducción del briefing artístico a requisitos verificables y registro de supuestos.
+- Site survey con medidas, accesos, visibilidad y coordinación de responsables.
+- Rider técnico versionado, BOM, equivalencias y criterios de aceptación.
+
+**Unidad 2 · Cálculo LED, procesado y señal**
+- Área, pitch, resolución y pixel map desde fichas de cabinet.
+- Matriz de fuentes, formatos, entradas, salidas y destinos.
+- Dimensionamiento de H9/Aquilon con tarjetas y documentación exactas.
+
+**Unidad 3 · Main/Backup y continuidad**
+- Redundancia por capas y análisis de puntos únicos de fallo.
+- Disparadores de failover, responsables, criterios de conmutación y rollback.
+- Ensayos controlados, FMEA y acta de aceptación.
+
+**Unidad 4 · Potencia, fibra y red**
+- Load schedule basado en placas y revisión eléctrica competente.
+- Presupuesto óptico y verificación mediante mediciones.
+- IP plan, VLAN, port map y coordinación con el responsable de red.
+
+**Unidad 5 · Operación, ensayos y entrega**
+- Call sheet, run of show, cue sheet y matriz de comunicaciones.
+- Commissioning por etapas, patrones, pruebas y aceptación.
+- Desmontaje, inventario de retorno, incidencias, backups y handover.
+
+**Fuentes oficiales de referencia:** [NovaStar](https://www.novastar.tech/downloads/), [Analog Way](https://www.analogway.com/downloads) y [Dataton](https://www.dataton.com/help-center). Los límites de capacidad, potencia, fibra, sincronía, redundancia y montaje deben confirmarse en manuales y fichas de la referencia instalada. Los cálculos eléctricos y estructurales requieren revisión de los responsables competentes.
+
+### Estado global del catálogo escrito
+
+- Curso 01 · Ingeniería LED: 15 guías.
+- Curso 02 · NovaStar H9/NovaLCT: 15 guías.
+- Curso 03 · Analog Way Aquilon C+: 15 guías.
+- Curso 04 · Dataton WATCHOUT/WATCHPAX: 15 guías.
+- Curso 05 · Fibra óptica/CVT4K: 12 guías.
+- Curso 06 · Taller de reparación LED/SMD: 15 guías.
+- Curso 07 · Diseño técnico integral de festival: 15 guías.
+
+**Total: 102/102 guías escritas incorporadas al catálogo.** El estado no equivale a curso comercial terminado: permanecen los controles editoriales, validación de fuentes, recursos descargables, vídeos, laboratorios, simuladores, docentes, evaluación práctica, certificación verificable y pruebas E2E del campus.
