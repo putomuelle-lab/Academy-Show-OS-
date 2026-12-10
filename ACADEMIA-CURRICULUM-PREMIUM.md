@@ -1,6 +1,6 @@
 # SHOW OS CAMPUS — Programa académico premium
 
-**Versión de diseño:** 10 de diciembre de 2026 · v1.5  
+**Versión de diseño:** 10 de diciembre de 2026 · v1.6  
 **Entidad formativa:** SHOW OS By Muelle  
 **Precio objetivo de diseño:** 1.500 € por curso (propuesta; no es una tarifa publicada ni una matrícula abierta).
 
@@ -8,7 +8,7 @@
 
 El precio solo sería defendible si el curso contratado ofrece más que vídeos y un chatbot: entre 36 y 64 horas de trabajo guiado; prácticas supervisadas sobre hardware real o laboratorio equivalente; acceso a simuladores y plantillas de producción; corrección individual de entregables por un técnico instructor; tutoría de dudas; evaluación práctica con rúbrica; feedback escrito y una oportunidad de reevaluación. Las horas, el acceso a equipos, las fechas y los servicios incluidos deben aparecer por escrito antes de venderse.
 
-La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. Los cursos 04 a 07 conservan su programa, prácticas y evidencias; sus 72 lecciones todavía requieren desarrollo completo y revisión técnica. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
+La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. El Curso 04 ya incorpora 15 guías completas; los cursos 05 a 07 conservan su programa, prácticas y evidencias. Quedan 57 lecciones por desarrollar y revisar. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
 
 ## Catálogo de cursos
 
@@ -576,7 +576,7 @@ La guía es material formativo de apoyo, no una autorización para intervenir en
 
 ### Estado de los demás cursos
 
-Los cursos 04 a 07 mantienen su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 72 lecciones restantes todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
+Los cursos 05 a 07 mantienen su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 57 lecciones restantes todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
 
 ## Requisitos académicos comunes
 
@@ -647,3 +647,37 @@ Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase inc
 **Fuente oficial de referencia:** [Analog Way · documentación y descargas](https://www.analogway.com/downloads). La versión exacta del manual, las tarjetas y el firmware instalados deben verificarse antes de aplicar cualquier procedimiento. No se asignan capacidades universales a todas las configuraciones Aquilon C+.
 
 El material es formativo y no habilita por sí mismo a modificar instalaciones eléctricas, estructuras o equipos fuera de la competencia del alumno. Los cambios durante un show requieren autorización, validación y plan de reversión.
+
+
+## Material didáctico incorporado en v1.6
+
+### Curso 04 — Dataton WATCHOUT y WATCHPAX: playback multipantalla y sincronía
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Arquitectura WATCHOUT y entorno de trabajo**
+- Roles de Producer, display servers y WATCHPAX según modelo, licencia y versión.
+- Estructura de proyecto, assets, timelines, cues y dependencias de media.
+- Inventario de hardware, software, GPU, drivers y compatibilidad.
+
+**Unidad 2 · Media pipeline y rendimiento**
+- Lectura de contenedor, códec, resolución, frame rate, bitrate, profundidad, chroma, alpha y audio.
+- Transcodificación, relink, conservación de originales y validación de medios.
+- Diagnóstico de almacenamiento, CPU, GPU, memoria y red mediante pruebas comparables.
+
+**Unidad 3 · Displays, canvas y composición**
+- Mapping de superficies, coordenadas, orientación y outputs físicos.
+- Timelines, capas, cues, loops y contenido sincronizado.
+- Patrones geométricos y contenido real para aceptación de cada display.
+
+**Unidad 4 · Cluster, red y sincronización**
+- Topología, NICs, direccionamiento y funciones de interfaces.
+- Métodos de sincronización disponibles según la arquitectura instalada.
+- Monitorización de temperatura, ventilación, almacenamiento, carga y errores.
+
+**Unidad 5 · Redundancia y recuperación**
+- Backups separados de proyecto, media, configuración y versiones.
+- Diseño y prueba de failover con identificación de dependencias compartidas.
+- Runbook de recuperación, control de cambios y handover.
+
+**Fuente oficial de referencia:** [Dataton · Help Center](https://www.dataton.com/help-center). Los límites de reproducción, sincronización, failover y compatibilidad deben verificarse para la versión, licencia, servidor y GPU instalados. Las lecciones no atribuyen capacidades universales a todos los WATCHPAX.
