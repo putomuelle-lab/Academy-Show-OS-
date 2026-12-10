@@ -1,0 +1,38 @@
+name: Apply Academy D1 schema migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type APPLY D1 MIGRATION to apply the idempotent accounts/progress schema to the remote database.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-d1-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: inputs.confirmation == 'APPLY D1 MIGRATION'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Wrangler
+        run: npm install --global wrangler@4.170.0
+
+      - name: Apply remote D1 migration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler d1 execute showos-campus-db --remote --file=cloudflare/migrations/0001_accounts_progress.sql --yes

@@ -1,3 +1,4 @@
+import { sanitizeCourseProgress } from "./progress-schema.mjs";
 const rateBuckets = new Map();
 
 const SYSTEM_PROMPT = `Eres el Jefe Técnico de Giras y Festivales de SHOW OS By Muelle, con 20 años de experiencia operativa. Hablas español de España. Eres exigente, directo, práctico y didáctico.
@@ -157,12 +158,27 @@ async function handleAccounts(request, env, cors, url, origin) {
         const email = String(body.email || "").trim().toLowerCase();
         const password = String(body.password || "");
         if (!accountValidEmail(email) || !password) return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        const now = Date.now();
+        const ipHash = await accountSha256(request.headers.get("CF-Connecting-IP") || "unknown");
+        const emailHash = await accountSha256(email);
+        await env.DB.prepare("DELETE FROM account_login_attempts WHERE attempted_at<?").bind(now - 24 * 60 * 60 * 1000).run();
+        const recent = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM account_login_attempts WHERE attempted_at>? AND (ip_hash=? OR email_hash=?)"
+        ).bind(now - 15 * 60 * 1000, ipHash, emailHash).first();
+        if (Number(recent?.n || 0) >= 10) return json({ error: "Demasiados intentos. Espera 15 minutos antes de volver a intentarlo." }, 429, cors);
         const row = await env.DB.prepare(
           "SELECT id,email,password_hash,salt,role,active FROM users WHERE email=?"
         ).bind(email).first();
-        if (!row || !row.active) return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        if (!row || !row.active) {
+          await env.DB.prepare("INSERT INTO account_login_attempts(ip_hash,email_hash,attempted_at) VALUES(?,?,?)").bind(ipHash, emailHash, now).run();
+          return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        }
         const candidate = await accountPasswordHash(password, row.salt);
-        if (candidate !== row.password_hash) return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        if (candidate !== row.password_hash) {
+          await env.DB.prepare("INSERT INTO account_login_attempts(ip_hash,email_hash,attempted_at) VALUES(?,?,?)").bind(ipHash, emailHash, now).run();
+          return json({ error: "Correo o contraseña incorrectos." }, 401, cors);
+        }
+        await env.DB.prepare("DELETE FROM account_login_attempts WHERE ip_hash=? OR email_hash=?").bind(ipHash, emailHash).run();
         const user = { id: row.id, email: row.email, role: row.role };
         const token = await accountIssueSession(user, env);
         return json({ token, user: accountPublicUser(user) }, 200, cors);
@@ -247,18 +263,9 @@ async function handleAccounts(request, env, cors, url, origin) {
           if (/^[1-5]$/.test(key) && Number.isFinite(Number(value))) clean.scores[key] = Math.max(0, Math.min(100, Math.round(Number(value))));
         }
         for (const [key, value] of Object.entries(p.passed)) {
-          if (/^[1-5]$/.test(key) && value === true && clean.scores[key] >= 70) clean.passed[key] = true;
+          if (/^[1-5]$/.test(key) && value === true && clean.scores[key] >= 80) clean.passed[key] = true;
         }
-        if (p.courseProgress && typeof p.courseProgress === "object" && !Array.isArray(p.courseProgress)) {
-          for (const [key, value] of Object.entries(p.courseProgress).slice(0, 100)) {
-            if (/^[a-zA-Z0-9_-]{1,80}$/.test(key) && value && typeof value === "object") {
-              clean.courseProgress[key] = {
-                completed: value.completed === true,
-                updatedAt: typeof value.updatedAt === "string" ? value.updatedAt.slice(0, 40) : null
-              };
-            }
-          }
-        }
+        clean.courseProgress = sanitizeCourseProgress(p.courseProgress);
         const now = Date.now();
         await env.DB.prepare(
           "INSERT INTO progress(user_id,progress_json,updated_at) VALUES(?,?,?) " +
@@ -282,80 +289,37 @@ async function handleAccounts(request, env, cors, url, origin) {
   }
 }
 
-async function handleTinyFish(request, env, cors, url) {
-  const betaCode = env.SHOWOS_BETA_CODE || "";
-  if (!betaCode || request.headers.get("X-SHOWOS-BETA-CODE") !== betaCode) {
-    return json({ error: "Código de acceso beta incorrecto o no configurado." }, 401, cors);
-  }
-  if (!env.TINYFISH_API_KEY) return json({ error: "Falta configurar TINYFISH_API_KEY como secreto del Worker." }, 503, cors);
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (!allowByRateLimit("tinyfish:" + ip)) return json({ error: "Demasiadas consultas seguidas. Espera diez minutos." }, 429, { ...cors, "Retry-After": "600" });
 
-  if (url.pathname === "/api/tinyfish/health" && request.method === "GET") {
-    return json({ service: "SHOW OS CAMPUS · TinyFish", status: "online", configured: true, capabilities: ["search", "fetch", "automation"] }, 200, cors);
+const ACADEMY_AGENT_CAPABILITIES = {
+  student: ["research:public", "browser:read", "practice:simulate", "evidence:submit"],
+  professor: ["research:public", "browser:read", "practice:simulate", "practice:create", "evidence:review"],
+  evaluator: ["research:public", "browser:read", "practice:simulate", "evidence:review", "assessment:issue"],
+  admin: ["agent:configure", "connector:manage", "audit:read", "user:manage"]
+};
+const ACADEMY_AGENT_EQUIPMENT = {
+  LX: ["DMX512", "RDM", "Art-Net", "sACN", "OSC", "MIDI", "GDTF", "MVR"],
+  SO: ["OSC", "MIDI", "AES70/OCA", "SNMP", "manufacturer-approved console/DSP APIs"],
+  VIDEO: ["REST/HTTP", "documented TCP/serial", "PJLink", "VISCA", "NDI", "official processor/matrix/media-server APIs"],
+  INFRA: ["SNMP", "allowlisted SSH", "Modbus/TCP", "official APIs"]
+};
+async function handleAcademyAgentApi(request, env, cors, path) {
+  if (request.method !== "GET") return json({ error: "Método no permitido." }, 405, { ...cors, Allow: "GET, OPTIONS" });
+  if (path === "/api/agent/health") {
+    return json({ ok: true, service: "SHOW OS TINYFISH · BY MUELLE", protocol: "showos-agent/v1", status: "foundation_not_deployed", execution: "read-only-capabilities" }, 200, cors);
   }
-  if (request.method !== "POST") return json({ error: "Método no permitido." }, 405, { ...cors, Allow: "GET, POST, OPTIONS" });
-  const contentType = request.headers.get("Content-Type") || "";
-  if (!contentType.toLowerCase().includes("application/json")) return json({ error: "Content-Type no válido." }, 415, cors);
-  let raw;
-  try { raw = await request.text(); } catch { return json({ error: "No se pudo leer la solicitud." }, 400, cors); }
-  if (new TextEncoder().encode(raw).byteLength > 12000) return json({ error: "La solicitud supera 12 KB." }, 413, cors);
-  let body;
-  try { body = JSON.parse(raw); } catch { return json({ error: "JSON no válido." }, 400, cors); }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "El cuerpo debe ser un objeto JSON." }, 400, cors);
-
-  let target, payload, method = "POST";
-  if (url.pathname === "/api/tinyfish/search") {
-    const query = String(body.query || "").trim().slice(0, 500);
-    if (query.length < 2) return json({ error: "Escribe una búsqueda de al menos 2 caracteres." }, 400, cors);
-    const params = new URLSearchParams({ query });
-    if (body.location) params.set("location", String(body.location).slice(0, 8));
-    if (body.language) params.set("language", String(body.language).slice(0, 8));
-    target = "https://api.search.tinyfish.ai/?" + params.toString();
-    method = "GET";
-  } else if (url.pathname === "/api/tinyfish/fetch") {
-    const urls = Array.isArray(body.urls) ? body.urls.slice(0, 5) : [];
-    if (!urls.length) return json({ error: "Indica entre 1 y 5 URLs." }, 400, cors);
-    for (const item of urls) {
-      try { const parsed = new URL(item); if (parsed.protocol !== "https:") throw new Error(); }
-      catch { return json({ error: "Solo se admiten URLs HTTPS válidas." }, 400, cors); }
-    }
-    target = "https://api.fetch.tinyfish.ai";
-    payload = { urls, format: "markdown", links: true };
-  } else if (url.pathname === "/api/tinyfish/automation") {
-    let parsed;
-    try { parsed = new URL(String(body.url || "")); if (parsed.protocol !== "https:") throw new Error(); }
-    catch { return json({ error: "La URL de inicio debe ser HTTPS." }, 400, cors); }
-    const goal = String(body.goal || "").trim().slice(0, 3000);
-    if (goal.length < 10) return json({ error: "Describe una tarea de al menos 10 caracteres." }, 400, cors);
-    target = "https://agent.tinyfish.ai/v1/automation/run-sse";
-    payload = { url: parsed.toString(), goal };
-  } else {
-    return json({ error: "Ruta TinyFish no encontrada." }, 404, cors);
-  }
-
-  let upstream;
-  try {
-    upstream = await fetch(target, {
-      method,
-      headers: { "X-API-Key": env.TINYFISH_API_KEY, ...(payload ? { "Content-Type": "application/json" } : {}) },
-      ...(payload ? { body: JSON.stringify(payload) } : {})
-    });
-  } catch {
-    return json({ error: "No se pudo contactar con TinyFish." }, 502, cors);
-  }
-  const headers = new Headers(cors);
-  headers.set("Cache-Control", "no-store");
-  if (url.pathname === "/api/tinyfish/automation" && upstream.ok) {
-    headers.set("Content-Type", upstream.headers.get("Content-Type") || "text/event-stream; charset=utf-8");
-    headers.set("X-Accel-Buffering", "no");
-    return new Response(upstream.body, { status: upstream.status, headers });
-  }
-  const data = await upstream.text();
-  let parsedData;
-  try { parsedData = JSON.parse(data); } catch { parsedData = { result: data.slice(0, 20000) }; }
-  if (!upstream.ok) console.error("TinyFish API error", upstream.status);
-  return json(upstream.ok ? parsedData : { error: "TinyFish no pudo completar la solicitud.", status: upstream.status }, upstream.ok ? 200 : (upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502), cors);
+  if (path !== "/api/agent/capabilities") return json({ error: "Ruta de agente no encontrada." }, 404, cors);
+  const user = await accountSession(request, env);
+  if (!user) return json({ error: "Inicia sesión para consultar las capacidades del agente." }, 401, cors);
+  return json({
+    ok: true,
+    protocol: "showos-agent/v1",
+    status: "foundation_not_deployed",
+    role: user.role,
+    capabilities: ACADEMY_AGENT_CAPABILITIES[user.role] || [],
+    equipmentDomains: ACADEMY_AGENT_EQUIPMENT,
+    restrictions: ["No live hardware writes", "No student control of physical equipment", "No credential or secret export", "No automatic grade or certification changes"],
+    note: "Capability discovery only. Runtime actions are not enabled by this endpoint."
+  }, 200, cors);
 }
 
 function allowByRateLimit(ip) {
@@ -385,7 +349,8 @@ export default {
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (ACCOUNT_PATHS.has(url.pathname)) return handleAccounts(request, env, cors, url, origin);
-    if (url.pathname.startsWith("/api/tinyfish/")) return handleTinyFish(request, env, cors, url);
+    if (url.pathname.startsWith("/api/agent/")) return handleAcademyAgentApi(request, env, cors, url.pathname);
+    if (url.pathname.startsWith("/api/tinyfish/")) return json({ error: "La integración anterior ha sido retirada. Utiliza SHOW OS Universal Agent." }, 410, cors);
     if (url.pathname !== "/api/tutor") return json({ error: "Ruta no encontrada." }, 404, cors);
     if (request.method !== "POST") return json({ error: "Método no permitido. Utiliza POST." }, 405, { ...cors, Allow: "POST, OPTIONS" });
 

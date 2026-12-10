@@ -1,6 +1,6 @@
 # SHOW OS CAMPUS — Programa académico premium
 
-**Versión de diseño:** 19 de noviembre de 2026 · v1.4  
+**Versión de diseño:** 10 de diciembre de 2026 · v1.10  
 **Entidad formativa:** SHOW OS By Muelle  
 **Precio objetivo de diseño:** 1.500 € por curso (propuesta; no es una tarifa publicada ni una matrícula abierta).
 
@@ -8,7 +8,7 @@
 
 El precio solo sería defendible si el curso contratado ofrece más que vídeos y un chatbot: entre 36 y 64 horas de trabajo guiado; prácticas supervisadas sobre hardware real o laboratorio equivalente; acceso a simuladores y plantillas de producción; corrección individual de entregables por un técnico instructor; tutoría de dudas; evaluación práctica con rúbrica; feedback escrito y una oportunidad de reevaluación. Las horas, el acceso a equipos, las fechas y los servicios incluidos deben aparecer por escrito antes de venderse.
 
-La versión beta 1.3 incluye 15 lecciones desarrolladas del Curso 01 (Ingeniería LED): cada clase presenta objetivo, explicación técnica, secuencia de trabajo, errores frecuentes y una pregunta de comprobación con respuesta orientativa. El Curso 02 también incorpora 15 guías de lección sobre H9/H9 Enhanced, dimensionamiento, comunicación H9/NovaLCT, ficheros RCFGX/RCFG, compatibilidad de módulos, conexión de receiving cards, mapping, rendimiento, calibración, respaldos, redundancia y rollback. Los cursos 03 a 07 conservan por ahora el programa, las prácticas propuestas y las evidencias; sus clases completas se desarrollarán en las siguientes fases. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
+La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. La versión beta 1.9 incorpora 102 guías de lección para los siete cursos: 15 en cada curso salvo el Curso 05, que contiene 12. Cada guía incluye objetivo, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación. El material escrito no sustituye vídeos, acceso a hardware, docencia, revisión editorial final ni evaluación práctica supervisada. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
 
 ## Catálogo de cursos
 
@@ -576,7 +576,7 @@ La guía es material formativo de apoyo, no una autorización para intervenir en
 
 ### Estado de los demás cursos
 
-Los cursos 02 a 07 mantienen su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 87 lecciones restantes todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
+Los siete cursos disponen ahora de guías escritas para sus 102 lecciones. Quedan pendientes la revisión editorial y técnica final por instructores, la validación de enlaces/manuales por versión, la producción audiovisual, los archivos de laboratorio, los simuladores completos y la ejecución de prácticas supervisadas antes de abrir matrícula.
 
 ## Requisitos académicos comunes
 
@@ -611,3 +611,191 @@ Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase dis
 
 Las clases diferencian H9 y H9 Enhanced y evitan presentar capacidades, parámetros de receiving card, scan, timing o firmware como valores universales. Las operaciones de envío a hardware se plantean con lectura previa, copia, selección de destino y prueba controlada. Los cambios de firmware, calibración avanzada y maniobras de redundancia requieren documentación exacta del equipo, personal competente y plan de reversión.
 
+
+
+## Material didáctico incorporado en v1.5
+
+### Curso 03 — Analog Way Aquilon C+: ingeniería de señal y realización en directo
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Arquitectura y flujo de señal**
+- Identificación de chasis, tarjetas y configuración real antes de dimensionar.
+- Diferencias entre interfaces físicas y formatos admitidos por cada tarjeta.
+- Elaboración de signal flow, patch list, puntos de monitorización y trazabilidad.
+
+**Unidad 2 · EDID, formatos y negociación**
+- Función de EDID y conservación del estado original.
+- Lectura integral de formatos: resolución, frecuencia, color, profundidad, submuestreo y HDCP/HDR cuando aplique.
+- Diagnóstico ordenado de fuente, cable, adaptador, entrada y negociación con cambios reversibles.
+
+**Unidad 3 · Canvas, outputs y layers**
+- Correspondencia entre canvas lógico, salidas físicas y procesadores downstream.
+- Composición con layers, fondos, PIP, escalado y recorte dentro de capacidades verificadas.
+- Nomenclatura, versionado y recuperación de presets.
+
+**Unidad 4 · Realización, latencia y sincronía**
+- Flujo Preview/Program, previsualización, TAKE y coordinación con regiduría.
+- Diferenciación entre latencia y judder mediante pruebas reproducibles.
+- Diferencia entre conversión de frame rate, referencia externa y genlock, según hardware instalado.
+
+**Unidad 5 · Redundancia y show file**
+- Diseño de rutas Main/Backup y detección de puntos comunes de fallo.
+- Exportación, versionado, alcance y recuperación de show files.
+- Protocolo de operación en directo, comunicación, autorización, contingencia y rollback.
+
+**Fuente oficial de referencia:** [Analog Way · documentación y descargas](https://www.analogway.com/downloads). La versión exacta del manual, las tarjetas y el firmware instalados deben verificarse antes de aplicar cualquier procedimiento. No se asignan capacidades universales a todas las configuraciones Aquilon C+.
+
+El material es formativo y no habilita por sí mismo a modificar instalaciones eléctricas, estructuras o equipos fuera de la competencia del alumno. Los cambios durante un show requieren autorización, validación y plan de reversión.
+
+
+## Material didáctico incorporado en v1.6
+
+### Curso 04 — Dataton WATCHOUT y WATCHPAX: playback multipantalla y sincronía
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Arquitectura WATCHOUT y entorno de trabajo**
+- Roles de Producer, display servers y WATCHPAX según modelo, licencia y versión.
+- Estructura de proyecto, assets, timelines, cues y dependencias de media.
+- Inventario de hardware, software, GPU, drivers y compatibilidad.
+
+**Unidad 2 · Media pipeline y rendimiento**
+- Lectura de contenedor, códec, resolución, frame rate, bitrate, profundidad, chroma, alpha y audio.
+- Transcodificación, relink, conservación de originales y validación de medios.
+- Diagnóstico de almacenamiento, CPU, GPU, memoria y red mediante pruebas comparables.
+
+**Unidad 3 · Displays, canvas y composición**
+- Mapping de superficies, coordenadas, orientación y outputs físicos.
+- Timelines, capas, cues, loops y contenido sincronizado.
+- Patrones geométricos y contenido real para aceptación de cada display.
+
+**Unidad 4 · Cluster, red y sincronización**
+- Topología, NICs, direccionamiento y funciones de interfaces.
+- Métodos de sincronización disponibles según la arquitectura instalada.
+- Monitorización de temperatura, ventilación, almacenamiento, carga y errores.
+
+**Unidad 5 · Redundancia y recuperación**
+- Backups separados de proyecto, media, configuración y versiones.
+- Diseño y prueba de failover con identificación de dependencias compartidas.
+- Runbook de recuperación, control de cambios y handover.
+
+**Fuente oficial de referencia:** [Dataton · Help Center](https://www.dataton.com/help-center). Los límites de reproducción, sincronización, failover y compatibilidad deben verificarse para la versión, licencia, servidor y GPU instalados. Las lecciones no atribuyen capacidades universales a todos los WATCHPAX.
+
+
+## Material didáctico incorporado en v1.7
+
+### Curso 05 — Fibra óptica y transporte CVT4K: instalación, medición y diagnóstico
+
+Las 12 lecciones del curso se han desarrollado en cuatro unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Fundamentos de fibra y componentes**
+- Diferencias entre monomodo y multimodo, conectores, pulido y referencias de transceptor.
+- Identificación de variantes CVT4K, módulos ópticos y compatibilidad documentada.
+- Potencia óptica, pérdidas, sensibilidad y margen de enlace.
+
+**Unidad 2 · Inspección, limpieza y manipulación**
+- Inspección de extremos con microscopio adecuado y criterio de aceptación.
+- Limpieza con útiles compatibles e inspección posterior.
+- Protección mecánica, radios de curvatura, tensión, etiquetado y almacenamiento.
+
+**Unidad 3 · Presupuesto óptico y pruebas**
+- Cálculo de pérdidas en dB con datos de ficha técnica.
+- Diferencia entre estimación, medida, sensibilidad y sobrecarga del receptor.
+- Uso de fuente, medidor de potencia y OTDR dentro del procedimiento y formación correspondientes.
+
+**Unidad 4 · CVT4K: despliegue y diagnóstico**
+- Identificación de modelo, revisión, firmware y módulos SFP.
+- Diseño y validación de rutas primarias y secundarias.
+- Diagnóstico por segmentos con mediciones, cambios controlados y trazabilidad.
+
+**Fuente oficial de referencia:** [NovaStar · descargas y documentación](https://www.novastar.tech/downloads/). Las capacidades de CVT4K, compatibilidad SFP, límites térmicos y parámetros de enlace deben verificarse con el manual y datasheet de la variante instalada. La práctica no autoriza a mirar extremos de fibra activa ni a intervenir en equipos fuera de competencia.
+
+
+## Material didáctico incorporado en v1.8
+
+### Curso 06 — Taller de reparación LED y electrónica SMD
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Seguridad, ESD y método de taller**
+- Riesgos eléctricos, energía almacenada y límites de intervención.
+- Control ESD, estación de trabajo y embalaje.
+- Recepción, trazabilidad, historial y autorización de reparación.
+
+**Unidad 2 · Instrumentación y diagnóstico**
+- Uso del multímetro en circuitos aislados y prácticas de baja tensión.
+- Fuente de laboratorio limitada, cargas e instrumentación dentro de especificaciones.
+- Árbol de fallos que separa hipótesis, pruebas y evidencia.
+
+**Unidad 3 · Soldadura SMD y retrabajo**
+- Identificación de componentes, encapsulados, polaridad y referencias.
+- Selección de herramientas y técnicas de retrabajo en placas de entrenamiento.
+- Inspección de uniones, pads, pistas y criterios de aceptación.
+
+**Unidad 4 · Módulos, conectores y placas LED**
+- Inspección de módulos, HUB, flat cables, conectores y pistas.
+- Pruebas cruzadas controladas para aislar fallos.
+- Selección de repuestos compatibles y límites de reparación autorizada.
+
+**Unidad 5 · Verificación, burn-in y garantía**
+- Pruebas funcionales y de estabilidad bajo condiciones documentadas.
+- Informe de calidad, trazabilidad de repuestos y entrega.
+- Criterios para detener el trabajo y escalar a SAT/fabricante.
+
+**Fuente oficial de referencia:** [NovaStar · documentación y descargas](https://www.novastar.tech/downloads/). Los perfiles térmicos, parámetros eléctricos, pinouts y repuestos deben proceder de la documentación exacta de cada módulo y revisión. Las prácticas se limitan a bancos aislados y de baja tensión autorizados; no incluyen intervención en primario de red, fuentes energizadas ni anulación de protecciones.
+
+
+## Material didáctico incorporado en v1.9
+
+### Curso 07 — Diseño técnico integral de festival: rider, redundancia y dirección de vídeo
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Briefing, site survey y rider**
+- Traducción del briefing artístico a requisitos verificables y registro de supuestos.
+- Site survey con medidas, accesos, visibilidad y coordinación de responsables.
+- Rider técnico versionado, BOM, equivalencias y criterios de aceptación.
+
+**Unidad 2 · Cálculo LED, procesado y señal**
+- Área, pitch, resolución y pixel map desde fichas de cabinet.
+- Matriz de fuentes, formatos, entradas, salidas y destinos.
+- Dimensionamiento de H9/Aquilon con tarjetas y documentación exactas.
+
+**Unidad 3 · Main/Backup y continuidad**
+- Redundancia por capas y análisis de puntos únicos de fallo.
+- Disparadores de failover, responsables, criterios de conmutación y rollback.
+- Ensayos controlados, FMEA y acta de aceptación.
+
+**Unidad 4 · Potencia, fibra y red**
+- Load schedule basado en placas y revisión eléctrica competente.
+- Presupuesto óptico y verificación mediante mediciones.
+- IP plan, VLAN, port map y coordinación con el responsable de red.
+
+**Unidad 5 · Operación, ensayos y entrega**
+- Call sheet, run of show, cue sheet y matriz de comunicaciones.
+- Commissioning por etapas, patrones, pruebas y aceptación.
+- Desmontaje, inventario de retorno, incidencias, backups y handover.
+
+**Fuentes oficiales de referencia:** [NovaStar](https://www.novastar.tech/downloads/), [Analog Way](https://www.analogway.com/downloads) y [Dataton](https://www.dataton.com/help-center). Los límites de capacidad, potencia, fibra, sincronía, redundancia y montaje deben confirmarse en manuales y fichas de la referencia instalada. Los cálculos eléctricos y estructurales requieren revisión de los responsables competentes.
+
+### Estado global del catálogo escrito
+
+- Curso 01 · Ingeniería LED: 15 guías.
+- Curso 02 · NovaStar H9/NovaLCT: 15 guías.
+- Curso 03 · Analog Way Aquilon C+: 15 guías.
+- Curso 04 · Dataton WATCHOUT/WATCHPAX: 15 guías.
+- Curso 05 · Fibra óptica/CVT4K: 12 guías.
+- Curso 06 · Taller de reparación LED/SMD: 15 guías.
+- Curso 07 · Diseño técnico integral de festival: 15 guías.
+
+**Total: 102/102 guías escritas incorporadas al catálogo.** El estado no equivale a curso comercial terminado: permanecen los controles editoriales, validación de fuentes, recursos descargables, vídeos, laboratorios, simuladores, docentes, evaluación práctica, certificación verificable y pruebas E2E del campus.
+
+
+## Control de calidad didáctica v1.10
+
+Se ha completado una revisión estructural de las 102 guías publicadas en el catálogo interactivo. El Curso 01 incorpora ahora, en cada una de sus 15 clases, práctica guiada, evidencia exigida, criterio de aceptación y referencia documental. Se ha completado también la referencia documental que faltaba en una de las clases del Curso 02.
+
+**Resultado de integridad del contenido:** 102 guías con objetivo, explicación técnica, procedimiento, errores frecuentes, pregunta de comprobación y respuesta orientativa; las 102 incluyen práctica, evidencia y criterio de aceptación; las 102 disponen de una referencia documental enlazada.
+
+Este control verifica estructura y presencia de contenido, no sustituye la revisión de un instructor, la comprobación de cada procedimiento contra el manual exacto del equipo ni una prueba práctica en laboratorio. El contenido sigue en estado beta académica hasta superar esas validaciones y completar el entorno de evaluación y certificación.

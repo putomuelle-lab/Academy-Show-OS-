@@ -1,54 +1,48 @@
-# SHOW OS CAMPUS — Academia técnica beta · v1.4
+# SHOW OS CAMPUS — Academia técnica beta · v1.10
 
-Plataforma de formación operativa para técnicos de vídeo, pantallas LED, procesado, playback, fibra óptica, redes y reparación electrónica.
+Plataforma de capacitación operativa para técnicos de vídeo, pantallas LED, procesado, playback, fibra óptica, redes y reparación electrónica.
 
 ## Arquitectura
-- Frontend `index.html` alojado en el directorio IONOS asignado a `academy.muelleaudiovisuales.com`.
-- Tutor IA `cloudflare/worker.js` desplegado en Cloudflare Workers.
-- El Worker llama a OpenAI Responses API y devuelve una rúbrica estructurada.
-- Las claves y códigos privados se guardan exclusivamente como secretos de Cloudflare.
+- Web estática: IONOS, con `index.html`, `app.js`, `campus-data.js` y `styles.css`.
+- API de cuentas, expediente y tutor: Cloudflare Worker en `cloudflare/worker.js`.
+- Base de datos: Cloudflare D1 `showos-campus-db`, binding `DB`.
+- Validación del progreso: `cloudflare/progress-schema.mjs`.
+- Agente local de formación: runtime independiente en `native-agent/`, sin dependencia obligatoria de TinyFish.
 
-## Mejoras v1.4
-- Buscador por especialidad, equipos y competencias en los siete cursos.
-- Resumen global de cursos, lecciones y progreso.
-- Conservación del curso abierto al marcar lecciones.
-- Exportación e importación de copia de seguridad de lecciones completadas; las notas y aprobados no se importan.
-- Comprobación de salud del Worker desde el campus.
-- Validación de tipo, forma y tamaño de las peticiones al Worker.
-- Evaluación local solo de práctica; ya no aprueba niveles ni modifica el expediente.
-- Migración inicial: los aprobados antiguos se guardan como copia local no verificada y dejan de contar en el expediente activo.
-- Diploma marcado como vista previa no verificable.
-- Mejoras de accesibilidad, foco de teclado y movimiento reducido.
-- Curso 01: 15 lecciones con objetivos, explicación técnica, secuencia de trabajo, errores frecuentes y pregunta de comprobación con respuesta orientativa.
-- Curso 02 (NovaStar H9/NovaLCT): 15 guías completas de arquitectura, dimensionamiento, comunicación, RCFGX, mapping, calibración, redundancia y recuperación.
-- Aula desplegable por lección y progreso de estudio independiente del despliegue de cada clase.
+## Contenido académico
+- 7 cursos, 34 unidades y 102 clases guiadas.
+- Las guías tienen objetivo, explicación, pasos de trabajo, errores frecuentes, pregunta/respuesta, práctica, evidencia, criterio de aceptación y referencia documental.
+- Cursos: Ingeniería LED; NovaStar H9/NovaLCT; Analog Way Aquilon C+; Dataton WATCHOUT/WATCHPAX; fibra óptica/CVT4K; taller de reparación LED; diseño técnico integral de festival.
+- El material es beta escrita. No sustituye docente, vídeos, hardware, prácticas supervisadas, revisión técnica final ni evaluación presencial.
+- Los 1.500 € son un precio objetivo de diseño, no una tarifa comercial ni una matrícula abierta.
 
-## Catálogo
-7 cursos, 34 unidades y 102 lecciones; 30 lecciones de los cursos 01 y 02 cuentan ya con guías didácticas completas; carga horaria propuesta de 348 horas. Los 1.500 € son un precio objetivo de diseño, no una tarifa comercial publicada. Para justificar ese precio hacen falta docencia, prácticas supervisadas, equipos/laboratorio, revisión individual y evaluación real.
+## Cuenta y progreso
+- Roles previstos: alumno, profesor, técnico evaluador y administrador.
+- Login, registro de alumno con código de invitación, sesión Bearer y endpoints de expediente están conectados en el frontend.
+- El token se guarda en `sessionStorage`, no en `localStorage`.
+- El progreso por lección se sincroniza con D1 mediante `/api/progress`.
+- La migración SQL está en `cloudflare/migrations/0001_accounts_progress.sql`. Debe inspeccionarse y aplicarse de forma manual antes de desplegar cuentas; no se ha aplicado desde esta rama.
+- El diploma sigue siendo una vista previa. No hay todavía flujo completo de evidencias, revisión docente, evaluación final persistente ni certificado verificable.
+
+## IA y privacidad
+- El tutor utiliza Cloudflare Worker y OpenAI Responses API; requiere secreto y puede tener coste.
+- El modo de catálogo, estudio y progreso no necesita invocar el tutor.
+- El agente local de Academy expone capacidades de investigación y simulación por rol; no controla equipos físicos ni cambia notas o certificados.
+- No hay OAuth de Google/LinkedIn configurado.
+
+## Desarrollo y validación
+- `node --check app.js`
+- `node --check cloudflare/worker.js`
+- `node --test cloudflare/progress-schema.test.mjs`
+- `node --test cloudflare/academy-content.test.mjs`
+- `node --test native-agent/core/agent-core.test.mjs`
+- `node --test native-agent/storage/sqlite-store.test.mjs`
+- `node --test native-agent/browser/browser-service.test.mjs`
 
 ## Publicación
-Sigue [DEPLOY.md](DEPLOY.md). El objetivo público es `https://academy.muelleaudiovisuales.com/`; la carpeta remota se toma del campo Destino del subdominio en IONOS. La publicación en IONOS requiere lanzar el flujo SFTP manual.
+Consulta [DEPLOY.md](DEPLOY.md). La publicación está separada:
+1. Migración manual D1, tras revisar esquema y respaldo.
+2. Despliegue del Worker.
+3. Publicación de los cuatro activos estáticos en IONOS.
 
-## Seguridad y límites
-- Configura el secreto/variable `ALLOWED_ORIGIN` del Worker como `https://academy.muelleaudiovisuales.com`.
-- `OPENAI_API_KEY` y `SHOWOS_BETA_CODE` deben ser Secrets del Worker; nunca introducirlos en el HTML o el repositorio.
-- El límite por IP actual es básico y en memoria; no reemplaza autenticación individual ni limitación persistente.
-- El progreso permanece local al navegador, con copia manual exportar/importar.
-- La acreditación SHOW OS es privada, no oficial y no sustituye certificaciones de fabricante.
-- El catálogo no contiene aún las clases completas, vídeos, profesor, equipos ni sesiones prácticas contratadas.
-- No se ha verificado en esta actualización el despliegue en IONOS o Cloudflare.
-
-
-## TinyFish Web Agent
-
-El campus incluye un panel de Agente Web para buscar, leer páginas y ejecutar automatizaciones de navegador. La clave TinyFish solo vive como secreto del Worker Cloudflare: `TINYFISH_API_KEY`. No se añade al HTML, JavaScript público ni GitHub.
-
-En el Worker existente `tutor-showos` → Settings → Variables and Secrets, crea `TINYFISH_API_KEY` como **Secret**. El panel usa el mismo código beta privado `SHOWOS_BETA_CODE` que el tutor. La API Key anterior compartida en una conversación debe revocarse y sustituirse por una nueva en TinyFish.
-
-Rutas añadidas:
-- `GET /api/tinyfish/health`
-- `POST /api/tinyfish/search` con `{"query":"..."}`
-- `POST /api/tinyfish/fetch` con `{"urls":["https://..."]}`
-- `POST /api/tinyfish/automation` con `{"url":"https://...","goal":"..."}` (respuesta SSE)
-
-En el panel Agente Web, introduce la URL del mismo Worker terminada en `/api/tinyfish` y el código beta. Se conserva solo durante la sesión del navegador. Las automatizaciones de navegador son de pago por uso; Search y Fetch se ofrecen con cuota gratuita publicada por TinyFish.
+Esta rama no está publicada en producción. Los PRs permanecen en revisión y no se han fusionado.
