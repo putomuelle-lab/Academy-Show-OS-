@@ -30,6 +30,7 @@ jobs:
       - run: node --test native-agent/browser/browser-service.test.mjs
       - run: node --check native-agent/browser/browser-service.mjs
       - run: node --check app.js
+      - run: node --test cloudflare/migrations/0001_accounts_progress.test.mjs
       - run: node --test cloudflare/progress-schema.test.mjs
       - run: node --test cloudflare/academy-content.test.mjs
       - run: node --check cloudflare/worker.js
