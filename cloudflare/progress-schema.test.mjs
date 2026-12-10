@@ -17,7 +17,7 @@ test("rejects malformed course identifiers, non-array values and invalid lesson 
 });
 
 test("caps the number of courses and lessons stored per course", () => {
-  const input = Object.fromEntries(Array.from({ length: 120 }, (_, i) => ["course" + i, Array.from({ length: 250 }, (_, j) => j + "-0")]));
+  const input = Object.fromEntries(Array.from({ length: 120 }, (_, i) => ["course" + i, Array.from({ length: 250 }, (_, j) => Math.floor(j / 100) + "-" + (j % 100))]));
   const result = sanitizeCourseProgress(input);
   assert.equal(Object.keys(result).length, 100);
   assert.equal(result.course0.length, 200);
