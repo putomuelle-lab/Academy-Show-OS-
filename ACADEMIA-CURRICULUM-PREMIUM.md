@@ -1,6 +1,6 @@
 # SHOW OS CAMPUS — Programa académico premium
 
-**Versión de diseño:** 19 de noviembre de 2026 · v1.4  
+**Versión de diseño:** 10 de diciembre de 2026 · v1.5  
 **Entidad formativa:** SHOW OS By Muelle  
 **Precio objetivo de diseño:** 1.500 € por curso (propuesta; no es una tarifa publicada ni una matrícula abierta).
 
@@ -8,7 +8,7 @@
 
 El precio solo sería defendible si el curso contratado ofrece más que vídeos y un chatbot: entre 36 y 64 horas de trabajo guiado; prácticas supervisadas sobre hardware real o laboratorio equivalente; acceso a simuladores y plantillas de producción; corrección individual de entregables por un técnico instructor; tutoría de dudas; evaluación práctica con rúbrica; feedback escrito y una oportunidad de reevaluación. Las horas, el acceso a equipos, las fechas y los servicios incluidos deben aparecer por escrito antes de venderse.
 
-La versión beta 1.3 incluye 15 lecciones desarrolladas del Curso 01 (Ingeniería LED): cada clase presenta objetivo, explicación técnica, secuencia de trabajo, errores frecuentes y una pregunta de comprobación con respuesta orientativa. El Curso 02 también incorpora 15 guías de lección sobre H9/H9 Enhanced, dimensionamiento, comunicación H9/NovaLCT, ficheros RCFGX/RCFG, compatibilidad de módulos, conexión de receiving cards, mapping, rendimiento, calibración, respaldos, redundancia y rollback. Los cursos 03 a 07 conservan por ahora el programa, las prácticas propuestas y las evidencias; sus clases completas se desarrollarán en las siguientes fases. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
+La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. Los cursos 04 a 07 conservan su programa, prácticas y evidencias; sus 72 lecciones todavía requieren desarrollo completo y revisión técnica. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
 
 ## Catálogo de cursos
 
@@ -576,7 +576,7 @@ La guía es material formativo de apoyo, no una autorización para intervenir en
 
 ### Estado de los demás cursos
 
-Los cursos 02 a 07 mantienen su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 87 lecciones restantes todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
+Los cursos 04 a 07 mantienen su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 72 lecciones restantes todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
 
 ## Requisitos académicos comunes
 
@@ -611,3 +611,39 @@ Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase dis
 
 Las clases diferencian H9 y H9 Enhanced y evitan presentar capacidades, parámetros de receiving card, scan, timing o firmware como valores universales. Las operaciones de envío a hardware se plantean con lectura previa, copia, selección de destino y prueba controlada. Los cambios de firmware, calibración avanzada y maniobras de redundancia requieren documentación exacta del equipo, personal competente y plan de reversión.
 
+
+
+## Material didáctico incorporado en v1.5
+
+### Curso 03 — Analog Way Aquilon C+: ingeniería de señal y realización en directo
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Arquitectura y flujo de señal**
+- Identificación de chasis, tarjetas y configuración real antes de dimensionar.
+- Diferencias entre interfaces físicas y formatos admitidos por cada tarjeta.
+- Elaboración de signal flow, patch list, puntos de monitorización y trazabilidad.
+
+**Unidad 2 · EDID, formatos y negociación**
+- Función de EDID y conservación del estado original.
+- Lectura integral de formatos: resolución, frecuencia, color, profundidad, submuestreo y HDCP/HDR cuando aplique.
+- Diagnóstico ordenado de fuente, cable, adaptador, entrada y negociación con cambios reversibles.
+
+**Unidad 3 · Canvas, outputs y layers**
+- Correspondencia entre canvas lógico, salidas físicas y procesadores downstream.
+- Composición con layers, fondos, PIP, escalado y recorte dentro de capacidades verificadas.
+- Nomenclatura, versionado y recuperación de presets.
+
+**Unidad 4 · Realización, latencia y sincronía**
+- Flujo Preview/Program, previsualización, TAKE y coordinación con regiduría.
+- Diferenciación entre latencia y judder mediante pruebas reproducibles.
+- Diferencia entre conversión de frame rate, referencia externa y genlock, según hardware instalado.
+
+**Unidad 5 · Redundancia y show file**
+- Diseño de rutas Main/Backup y detección de puntos comunes de fallo.
+- Exportación, versionado, alcance y recuperación de show files.
+- Protocolo de operación en directo, comunicación, autorización, contingencia y rollback.
+
+**Fuente oficial de referencia:** [Analog Way · documentación y descargas](https://www.analogway.com/downloads). La versión exacta del manual, las tarjetas y el firmware instalados deben verificarse antes de aplicar cualquier procedimiento. No se asignan capacidades universales a todas las configuraciones Aquilon C+.
+
+El material es formativo y no habilita por sí mismo a modificar instalaciones eléctricas, estructuras o equipos fuera de la competencia del alumno. Los cambios durante un show requieren autorización, validación y plan de reversión.
