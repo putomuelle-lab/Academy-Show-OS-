@@ -1,6 +1,6 @@
 # SHOW OS CAMPUS — Programa académico premium
 
-**Versión de diseño:** 10 de diciembre de 2026 · v1.7  
+**Versión de diseño:** 10 de diciembre de 2026 · v1.8  
 **Entidad formativa:** SHOW OS By Muelle  
 **Precio objetivo de diseño:** 1.500 € por curso (propuesta; no es una tarifa publicada ni una matrícula abierta).
 
@@ -8,7 +8,7 @@
 
 El precio solo sería defendible si el curso contratado ofrece más que vídeos y un chatbot: entre 36 y 64 horas de trabajo guiado; prácticas supervisadas sobre hardware real o laboratorio equivalente; acceso a simuladores y plantillas de producción; corrección individual de entregables por un técnico instructor; tutoría de dudas; evaluación práctica con rúbrica; feedback escrito y una oportunidad de reevaluación. Las horas, el acceso a equipos, las fechas y los servicios incluidos deben aparecer por escrito antes de venderse.
 
-La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. Los cursos 03 y 04 incorporan 15 guías completas cada uno y el Curso 05 incorpora 12 guías. Los cursos 06 y 07 conservan su programa, prácticas y evidencias. Quedan 45 lecciones por desarrollar y revisar. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
+La versión beta 1.5 incorpora 15 lecciones guiadas del Curso 01 (Ingeniería LED), 15 del Curso 02 (NovaStar H9/NovaLCT) y 15 del Curso 03 (Aquilon C+). Cada clase desarrollada presenta objetivo observable, explicación técnica, secuencia de trabajo, errores frecuentes, pregunta de comprobación y respuesta orientativa, práctica, evidencia y criterio de aceptación. Los cursos 03 y 04 incorporan 15 guías completas cada uno, el Curso 05 incorpora 12 y el Curso 06 incorpora 15. El Curso 07 conserva su programa, prácticas y evidencias. Quedan 15 lecciones por desarrollar y revisar. El campus permite marcar lecciones en el navegador. No incluye por sí solo la docencia humana, el préstamo de equipos, las prácticas presenciales, la sincronización entre dispositivos ni el soporte comercial que harían falta para ofrecer cada curso a 1.500 €.
 
 ## Catálogo de cursos
 
@@ -576,7 +576,7 @@ La guía es material formativo de apoyo, no una autorización para intervenir en
 
 ### Estado de los demás cursos
 
-Los cursos 06 y 07 mantienen su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 45 lecciones restantes todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
+El Curso 07 mantiene su mapa de competencias, unidades, prácticas, evidencias, proyecto final y recursos del fabricante. Sus 15 lecciones todavía necesitan apuntes completos y revisión técnica antes de presentarse como clases terminadas.
 
 ## Requisitos académicos comunes
 
@@ -710,3 +710,37 @@ Las 12 lecciones del curso se han desarrollado en cuatro unidades. Cada clase in
 - Diagnóstico por segmentos con mediciones, cambios controlados y trazabilidad.
 
 **Fuente oficial de referencia:** [NovaStar · descargas y documentación](https://www.novastar.tech/downloads/). Las capacidades de CVT4K, compatibilidad SFP, límites térmicos y parámetros de enlace deben verificarse con el manual y datasheet de la variante instalada. La práctica no autoriza a mirar extremos de fibra activa ni a intervenir en equipos fuera de competencia.
+
+
+## Material didáctico incorporado en v1.8
+
+### Curso 06 — Taller de reparación LED y electrónica SMD
+
+Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase incluye objetivo de aprendizaje, explicación técnica, pasos de trabajo, errores frecuentes, pregunta y respuesta de comprobación, práctica, evidencia y criterio de aceptación.
+
+**Unidad 1 · Seguridad, ESD y método de taller**
+- Riesgos eléctricos, energía almacenada y límites de intervención.
+- Control ESD, estación de trabajo y embalaje.
+- Recepción, trazabilidad, historial y autorización de reparación.
+
+**Unidad 2 · Instrumentación y diagnóstico**
+- Uso del multímetro en circuitos aislados y prácticas de baja tensión.
+- Fuente de laboratorio limitada, cargas e instrumentación dentro de especificaciones.
+- Árbol de fallos que separa hipótesis, pruebas y evidencia.
+
+**Unidad 3 · Soldadura SMD y retrabajo**
+- Identificación de componentes, encapsulados, polaridad y referencias.
+- Selección de herramientas y técnicas de retrabajo en placas de entrenamiento.
+- Inspección de uniones, pads, pistas y criterios de aceptación.
+
+**Unidad 4 · Módulos, conectores y placas LED**
+- Inspección de módulos, HUB, flat cables, conectores y pistas.
+- Pruebas cruzadas controladas para aislar fallos.
+- Selección de repuestos compatibles y límites de reparación autorizada.
+
+**Unidad 5 · Verificación, burn-in y garantía**
+- Pruebas funcionales y de estabilidad bajo condiciones documentadas.
+- Informe de calidad, trazabilidad de repuestos y entrega.
+- Criterios para detener el trabajo y escalar a SAT/fabricante.
+
+**Fuente oficial de referencia:** [NovaStar · documentación y descargas](https://www.novastar.tech/downloads/). Los perfiles térmicos, parámetros eléctricos, pinouts y repuestos deben proceder de la documentación exacta de cada módulo y revisión. Las prácticas se limitan a bancos aislados y de baja tensión autorizados; no incluyen intervención en primario de red, fuentes energizadas ni anulación de protecciones.
