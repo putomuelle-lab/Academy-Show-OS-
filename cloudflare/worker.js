@@ -1,3 +1,4 @@
+import { sanitizeCourseProgress } from "./progress-schema.mjs";
 const rateBuckets = new Map();
 
 const SYSTEM_PROMPT = `Eres el Jefe Técnico de Giras y Festivales de SHOW OS By Muelle, con 20 años de experiencia operativa. Hablas español de España. Eres exigente, directo, práctico y didáctico.
@@ -247,18 +248,9 @@ async function handleAccounts(request, env, cors, url, origin) {
           if (/^[1-5]$/.test(key) && Number.isFinite(Number(value))) clean.scores[key] = Math.max(0, Math.min(100, Math.round(Number(value))));
         }
         for (const [key, value] of Object.entries(p.passed)) {
-          if (/^[1-5]$/.test(key) && value === true && clean.scores[key] >= 70) clean.passed[key] = true;
+          if (/^[1-5]$/.test(key) && value === true && clean.scores[key] >= 80) clean.passed[key] = true;
         }
-        if (p.courseProgress && typeof p.courseProgress === "object" && !Array.isArray(p.courseProgress)) {
-          for (const [key, value] of Object.entries(p.courseProgress).slice(0, 100)) {
-            if (/^[a-zA-Z0-9_-]{1,80}$/.test(key) && value && typeof value === "object") {
-              clean.courseProgress[key] = {
-                completed: value.completed === true,
-                updatedAt: typeof value.updatedAt === "string" ? value.updatedAt.slice(0, 40) : null
-              };
-            }
-          }
-        }
+        clean.courseProgress = sanitizeCourseProgress(p.courseProgress);
         const now = Date.now();
         await env.DB.prepare(
           "INSERT INTO progress(user_id,progress_json,updated_at) VALUES(?,?,?) " +

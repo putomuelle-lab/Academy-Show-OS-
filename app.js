@@ -73,7 +73,7 @@ function renderCourses(){
  target.querySelectorAll('details[data-study-id]').forEach(d=>{if(openedStudies.has(d.dataset.studyId))d.open=true});
 }
 document.getElementById('courseSearch')?.addEventListener('input',()=>renderCourses());
-document.getElementById('courseGrid')?.addEventListener('change',e=>{const cb=e.target;if(!cb.matches('input[type=checkbox][data-course]'))return;const id=cb.dataset.course,key=cb.dataset.lesson;courseProgress[id]=courseProgress[id]||[];courseProgress[id]=cb.checked?[...new Set([...courseProgress[id],key])]:courseProgress[id].filter(x=>x!==key);storeJson('showos-course-progress',courseProgress);renderCourses();});
+document.getElementById('courseGrid')?.addEventListener('change',e=>{const cb=e.target;if(!cb.matches('input[type=checkbox][data-course]'))return;const id=cb.dataset.course,key=cb.dataset.lesson;courseProgress[id]=courseProgress[id]||[];courseProgress[id]=cb.checked?[...new Set([...courseProgress[id],key])]:courseProgress[id].filter(x=>x!==key);storeJson('showos-course-progress',courseProgress);renderCourses();scheduleCloudProgressSync();});
 renderCourses();
 
 let data=readStoredJson('showos-progress',{passed:{},scores:{}});
@@ -83,8 +83,8 @@ if(localStorage.getItem('showos-assessment-version')!=='2'){
  data={passed:{},scores:{}};storeJson('showos-progress',data);
  try{localStorage.setItem('showos-assessment-version','2')}catch{}
 }
-function save(){storeJson('showos-progress',data);updateProgress()}
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));let titles={home:['Domina el show. Controla el sistema.','Formación basada en el trabajo real de un técnico de vídeo y pantallas LED.'],day:['Un día en el puesto de trabajo','La jornada operativa, paso a paso.'],systems:['Sistemas y competencias','El mapa de conocimientos que exige el puesto.'],courses:['Cursos profesionales','Programas de especialización, prácticas y evidencias de dominio.'],sim:['Simulador de incidencias','Diagnóstico, criterio y respuesta bajo presión.'],cert:['Tu acreditación profesional','Demuestra competencias y genera tu documento.'],profile:['Mi expediente','Historial de evaluación y progreso.']};pageTitle.textContent=titles[p][0];pageSub.textContent=titles[p][1];if(p==='profile')renderProfile()}
+function save(){storeJson('showos-progress',data);updateProgress();scheduleCloudProgressSync()}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));let titles={home:['Domina el show. Controla el sistema.','Formación basada en el trabajo real de un técnico de vídeo y pantallas LED.'],day:['Un día en el puesto de trabajo','La jornada operativa, paso a paso.'],systems:['Sistemas y competencias','El mapa de conocimientos que exige el puesto.'],courses:['Cursos profesionales','Programas de especialización, prácticas y evidencias de dominio.'],sim:['Simulador de incidencias','Diagnóstico, criterio y respuesta bajo presión.'],cert:['Tu acreditación profesional','Demuestra competencias y genera tu documento.'],profile:['Mi expediente','Historial de evaluación y progreso.'],webagent:['Universal Agent','Investigación pública y capacidades autorizadas.']};pageTitle.textContent=titles[p][0];pageSub.textContent=titles[p][1];if(p==='profile')renderProfile()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 stages.forEach(s=>{let d=document.createElement('details');d.className='stage';d.innerHTML=`<summary style="cursor:pointer;list-style:none;display:flex;gap:13px"><span class="time">${s[0]}</span><b>${s[1]}</b><span class="muted">＋</span></summary><ul class="list">${s[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;document.getElementById('stages').append(d)});
 systems.forEach(s=>document.getElementById('systemsList').innerHTML+=`<div class="module"><div><h3>${s[0]}</h3><p>${s[1]}</p></div><span class="tag">COMPETENCIA</span></div>`);
@@ -142,7 +142,7 @@ function resetProgress(){
  if(!confirm('¿Borrar el progreso guardado en este navegador?'))return;
  data={passed:{},scores:{}};courseProgress={};
  storeJson('showos-progress',data);storeJson('showos-course-progress',courseProgress);
- updateProgress();renderProfile();renderCourses();
+ updateProgress();renderProfile();renderCourses();scheduleCloudProgressSync();
 }
 
 function exportProgress(){
@@ -251,6 +251,7 @@ function importProgress(event){
    updateProgress();
    renderProfile();
    renderCourses();
+   scheduleCloudProgressSync();
 
    alert('Copia restaurada correctamente. Se han recuperado las lecciones y las evaluaciones disponibles.');
   }catch(error){
@@ -268,3 +269,187 @@ function importProgress(event){
 }
 
 updateProgress();
+
+
+/* SHOW OS Academy account session and cloud progress sync.
+   Session bearer is kept in sessionStorage (tab-scoped), never in localStorage. */
+const ACADEMY_AUTH_API = "/api";
+const ACADEMY_SESSION_KEY = "showos_academy_session_v1";
+let academyToken = "";
+let academyUser = null;
+let academySyncTimer = null;
+let academySyncBusy = false;
+let academySyncAgain = false;
+
+function academyAuthMessage(message, isError=false){
+ const el=document.getElementById("authMessage");
+ if(el){el.textContent=message||"";el.style.color=isError?"#ff9b8f":"#e8c66c";}
+}
+async function academyApi(path,{method="GET",body,auth=true}={}){
+ const headers={Accept:"application/json"};
+ if(body!==undefined)headers["Content-Type"]="application/json";
+ if(auth&&academyToken)headers.Authorization="Bearer "+academyToken;
+ const response=await fetch(ACADEMY_AUTH_API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(15000)});
+ const payload=await response.json().catch(()=>({error:"Respuesta no válida del servicio."}));
+ if(!response.ok)throw new Error(payload.error||("Error HTTP "+response.status));
+ return payload;
+}
+function academyShowSession(user){
+ academyUser=user||null;
+ document.body.dataset.role=user?.role||"";
+ document.body.classList.toggle("auth-ok",Boolean(user));
+ const auth=document.getElementById("academyAuth");
+ if(auth)auth.hidden=Boolean(user);
+ let bar=document.getElementById("academySessionBar");
+ if(!bar){
+  bar=document.createElement("div");bar.id="academySessionBar";bar.className="academy-session";
+  const side=document.querySelector(".side");
+  if(side)side.insertBefore(bar,side.querySelector(".nav"));
+ }
+ bar.replaceChildren();
+ if(user){
+  const who=document.createElement("div");who.className="academy-session-user";
+  const email=document.createElement("strong");email.textContent=user.email||"Cuenta Academy";
+  const role=document.createElement("small");role.textContent=user.roleLabel||user.role||"Usuario";
+  who.append(email,role);
+  const logout=document.createElement("button");logout.type="button";logout.className="academy-logout";logout.textContent="Cerrar sesión";
+  logout.addEventListener("click",academyLogout);
+  const sync=document.createElement("small");sync.id="academySyncStatus";sync.className="academy-sync-status";sync.textContent="Expediente conectado";
+  bar.append(who,logout,sync);
+ }else{
+  bar.remove();
+ }
+}
+function academySetAuthMode(mode){
+ const registering=mode==="register";
+ const login=document.getElementById("authLoginTab"),register=document.getElementById("authRegisterTab");
+ const invite=document.getElementById("authInviteWrap"),submit=document.getElementById("authSubmit");
+ if(login)login.setAttribute("aria-pressed",String(!registering));
+ if(register)register.setAttribute("aria-pressed",String(registering));
+ if(invite)invite.hidden=!registering;
+ if(submit)submit.textContent=registering?"Crear cuenta de alumno":"Entrar";
+ academyAuthMessage(registering?"El registro crea un perfil de alumno. Necesitas un código de invitación.":"Introduce tus credenciales de SHOW OS Academy.");
+ const form=document.getElementById("academyAuthForm");
+ if(form)form.dataset.mode=registering?"register":"login";
+}
+function academySetSyncStatus(message,isError=false){
+ const el=document.getElementById("academySyncStatus");
+ if(el){el.textContent=message;el.style.color=isError?"#ff9b8f":"";}
+}
+function academyProgressPayload(){
+ return {passed:{...data.passed},scores:{...data.scores},courseProgress:Object.fromEntries(Object.entries(courseProgress).map(([id,keys])=>[id,[...new Set((Array.isArray(keys)?keys:[]).filter(k=>typeof k==="string"&&/^\d{1,2}-\d{1,2}$/.test(k)))]]))};
+}
+function academyMergeProgress(remote){
+ if(!remote||typeof remote!=="object")return;
+ const remoteScores=remote.scores&&typeof remote.scores==="object"?remote.scores:{};
+ const remotePassed=remote.passed&&typeof remote.passed==="object"?remote.passed:{};
+ const nextScores={...data.scores};
+ for(const [key,value] of Object.entries(remoteScores)){
+  if(/^[1-5]$/.test(key)&&Number.isFinite(Number(value)))nextScores[key]=Math.max(Number(nextScores[key]||0),Math.max(0,Math.min(100,Number(value))));
+ }
+ const nextPassed={...data.passed};
+ for(const [key,value] of Object.entries(remotePassed)){
+  if(/^[1-5]$/.test(key)&&value===true&&nextScores[key]>=80)nextPassed[key]=true;
+ }
+ data={passed:nextPassed,scores:nextScores};
+ const merged={...courseProgress};
+ const remoteCourses=remote.courseProgress&&typeof remote.courseProgress==="object"?remote.courseProgress:{};
+ for(const course of premiumCourses){
+  const localKeys=Array.isArray(merged[course.id])?merged[course.id]:[];
+  const remoteValue=remoteCourses[course.id];
+  const remoteKeys=Array.isArray(remoteValue)?remoteValue:[];
+  const valid=new Set(course.modules.flatMap((m,mi)=>m.lessons.map((lesson,li)=>mi+"-"+li)));
+  merged[course.id]=[...new Set([...localKeys,...remoteKeys].filter(k=>typeof k==="string"&&valid.has(k)))];
+ }
+ courseProgress=merged;
+ storeJson("showos-progress",data);
+ storeJson("showos-course-progress",courseProgress);
+ updateProgress();renderProfile();renderCourses();
+}
+async function academyLoadCloudProgress(){
+ if(!academyToken)return;
+ academySetSyncStatus("Sincronizando expediente…");
+ const result=await academyApi("/progress");
+ academyMergeProgress(result.progress||{});
+ academySetSyncStatus("Expediente sincronizado");
+}
+async function academySaveCloudProgress(){
+ if(!academyToken)return;
+ if(academySyncBusy){academySyncAgain=true;return;}
+ academySyncBusy=true;
+ try{
+  do{
+   academySyncAgain=false;
+   await academyApi("/progress",{method:"PUT",body:{progress:academyProgressPayload()}});
+  }while(academySyncAgain);
+  academySetSyncStatus("Cambios guardados en la nube");
+ }catch(error){
+  academySetSyncStatus("No se pudo sincronizar: "+error.message,true);
+ }finally{academySyncBusy=false;}
+}
+function scheduleCloudProgressSync(){
+ if(!academyToken)return;
+ if(academySyncTimer)clearTimeout(academySyncTimer);
+ academySyncTimer=setTimeout(()=>{academySyncTimer=null;void academySaveCloudProgress();},650);
+}
+async function academyAcceptSession(payload){
+ if(!payload?.token||!payload?.user)throw new Error("El servicio no devolvió una sesión válida.");
+ academyToken=payload.token;academyUser=payload.user;
+ try{sessionStorage.setItem(ACADEMY_SESSION_KEY,academyToken);}catch{}
+ academyShowSession(academyUser);
+ try{await academyLoadCloudProgress();scheduleCloudProgressSync();}
+ catch(error){academySetSyncStatus("Sesión activa; sincronización pendiente: "+error.message,true);}
+ academyAuthMessage("");
+}
+async function academyLogout(){
+ const token=academyToken;
+ academyToken="";academyUser=null;
+ try{if(token)await fetch(ACADEMY_AUTH_API+"/logout",{method:"POST",headers:{Authorization:"Bearer "+token},cache:"no-store",credentials:"same-origin"});}catch{}
+ try{sessionStorage.removeItem(ACADEMY_SESSION_KEY);}catch{}
+ academyShowSession(null);
+ academySetAuthMode("login");
+ academyAuthMessage("Sesión cerrada.");
+}
+async function academyInitAuth(){
+ const form=document.getElementById("academyAuthForm");
+ document.getElementById("authLoginTab")?.addEventListener("click",()=>academySetAuthMode("login"));
+ document.getElementById("authRegisterTab")?.addEventListener("click",()=>academySetAuthMode("register"));
+ document.getElementById("authRetry")?.addEventListener("click",async()=>{
+  academyAuthMessage("Comprobando servicio…");
+  try{const health=await academyApi("/health",{auth:false});academyAuthMessage(health.ok?"Servicio de cuentas disponible.":"Servicio no disponible.");}
+  catch(error){academyAuthMessage("No se puede conectar: "+error.message,true);}
+ });
+ form?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const mode=form.dataset.mode||"login";
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  const inviteCode=document.getElementById("authInvite").value;
+  const button=document.getElementById("authSubmit");button.disabled=true;
+  academyAuthMessage(mode==="register"?"Creando cuenta…":"Validando credenciales…");
+  try{
+   const payload=await academyApi(mode==="register"?"/register":"/login",{method:"POST",auth:false,body:mode==="register"?{email,password,inviteCode}:{email,password}});
+   await academyAcceptSession(payload);
+  }catch(error){academyAuthMessage(error.message,true);}
+  finally{button.disabled=false;}
+ });
+ academySetAuthMode("login");
+ let token="";
+ try{token=sessionStorage.getItem(ACADEMY_SESSION_KEY)||"";}catch{}
+ if(!token){academyShowSession(null);return;}
+ academyToken=token;
+ try{
+  const result=await academyApi("/me");
+  academyShowSession(result.user);
+  try{await academyLoadCloudProgress();scheduleCloudProgressSync();}
+  catch(error){academySetSyncStatus("Sesión activa; sincronización pendiente: "+error.message,true);}
+ }catch{
+  academyToken="";academyUser=null;
+  try{sessionStorage.removeItem(ACADEMY_SESSION_KEY);}catch{}
+  academyShowSession(null);
+  academyAuthMessage("La sesión ha caducado. Vuelve a iniciar sesión.");
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",academyInitAuth,{once:true});
+else void academyInitAuth();
+
