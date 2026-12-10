@@ -790,3 +790,12 @@ Las 15 lecciones del curso se han desarrollado en cinco unidades. Cada clase inc
 - Curso 07 · Diseño técnico integral de festival: 15 guías.
 
 **Total: 102/102 guías escritas incorporadas al catálogo.** El estado no equivale a curso comercial terminado: permanecen los controles editoriales, validación de fuentes, recursos descargables, vídeos, laboratorios, simuladores, docentes, evaluación práctica, certificación verificable y pruebas E2E del campus.
+
+
+## Control de calidad didáctica v1.10
+
+Se ha completado una revisión estructural de las 102 guías publicadas en el catálogo interactivo. El Curso 01 incorpora ahora, en cada una de sus 15 clases, práctica guiada, evidencia exigida, criterio de aceptación y referencia documental. Se ha completado también la referencia documental que faltaba en una de las clases del Curso 02.
+
+**Resultado de integridad del contenido:** 102 guías con objetivo, explicación técnica, procedimiento, errores frecuentes, pregunta de comprobación y respuesta orientativa; las 102 incluyen práctica, evidencia y criterio de aceptación; las 102 disponen de una referencia documental enlazada.
+
+Este control verifica estructura y presencia de contenido, no sustituye la revisión de un instructor, la comprobación de cada procedimiento contra el manual exacto del equipo ni una prueba práctica en laboratorio. El contenido sigue en estado beta académica hasta superar esas validaciones y completar el entorno de evaluación y certificación.
