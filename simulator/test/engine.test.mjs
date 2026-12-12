@@ -37,3 +37,24 @@ test("undeclared capabilities cannot be executed", () => {
   const engine = new ScenarioEngine({ device });
   assert.equal(engine.apply({ capabilityId: "unknown.command" }).accepted, false);
 });
+
+test("rejects missing parameters", () => {
+  const engine = new ScenarioEngine({ device });
+  const result = engine.apply({ capabilityId: "led.set-brightness", parameters: {} });
+  assert.equal(result.accepted, false);
+  assert.match(result.message, /Missing parameter/);
+});
+
+test("rejects undeclared parameters", () => {
+  const engine = new ScenarioEngine({ device });
+  const result = engine.apply({ capabilityId: "led.set-brightness", parameters: { brightness: 70, bypass: true } });
+  assert.equal(result.accepted, false);
+  assert.match(result.message, /Undeclared parameter/);
+});
+
+test("rejects non-finite numeric values", () => {
+  const engine = new ScenarioEngine({ device });
+  const result = engine.apply({ capabilityId: "led.set-brightness", parameters: { brightness: Number.NaN } });
+  assert.equal(result.accepted, false);
+  assert.match(result.message, /Invalid type/);
+});
