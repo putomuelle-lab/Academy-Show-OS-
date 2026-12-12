@@ -53,7 +53,7 @@ async function main() {
   const remoteDir = remoteDirectory();
 
   // Publica el conjunto completo de archivos que consume la academia.
-  const files = ["index.html", "app.js", "campus-data.js", "styles.css", "tinyfish.js", "vj-pro.html"];
+  const files = ["index.html", "app.js", "campus-data.js", "styles.css", "tinyfish.js", "vj-pro.html", "show-os-agent-logo.svg"];
   for (const file of files) {
     if (!fs.existsSync(file)) throw new Error("No se encontró el archivo requerido: " + file);
   }
