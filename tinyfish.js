@@ -25,4 +25,16 @@
   $("tinyfishSearch")?.addEventListener("click",async()=>{output.textContent="Buscando con SHOW OS Agent…";try{show(await request("/search",{query:$("tinyfishQuery").value}));}catch(e){output.textContent=e.message;}});
   $("tinyfishRead")?.addEventListener("click",async()=>{output.textContent="Leyendo página…";try{show(await request("/read",{url:$("tinyfishFetch").value}));}catch(e){output.textContent=e.message;}});
   $("tinyfishRun")?.addEventListener("click",async()=>{output.textContent="Investigando y analizando con SHOW OS Agent…";try{show(await request("/run",{url:$("tinyfishTaskUrl").value,goal:$("tinyfishGoal").value}));}catch(e){output.textContent=e.message;}});
+
+  $("tinyfishBrowserRun")?.addEventListener("click",async()=>{
+    output.textContent="SHOW OS Agent está navegando por documentación pública y recopilando evidencias…";
+    try{const data=await request("/browser",{url:$("tinyfishBrowserUrl").value,goal:$("tinyfishBrowserGoal").value});show(data);status.textContent="Misión completada · "+(data.taskId||"resultado recibido");}
+    catch(e){output.textContent=e.message;status.textContent="La misión no pudo completarse.";}
+  });
+  $("tinyfishHistory")?.addEventListener("click",async()=>{
+    output.textContent="Cargando historial persistente…";
+    try{const data=await request("/tasks");show(data);status.textContent="Historial actualizado.";}
+    catch(e){output.textContent=e.message;}
+  });
+
 })();
