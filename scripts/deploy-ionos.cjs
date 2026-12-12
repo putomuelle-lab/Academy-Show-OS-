@@ -156,5 +156,6 @@ main().catch((error) => {
   // No se imprimen variables de entorno ni credenciales.
   console.error("No se pudo publicar SHOW OS CAMPUS por SFTP.");
   console.error(error && error.message ? error.message : "Error desconocido.");
+  if (error && error.stack) console.error(error.stack);
   process.exitCode = 1;
 });
