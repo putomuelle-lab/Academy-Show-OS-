@@ -1,3 +1,4 @@
+import { handleNativeAgent } from "./agent.js";
 const rateBuckets = new Map();
 
 const SYSTEM_PROMPT = `Eres el Jefe Técnico de Giras y Festivales de SHOW OS By Muelle, con 20 años de experiencia operativa. Hablas español de España. Eres exigente, directo, práctico y didáctico.
@@ -385,6 +386,7 @@ export default {
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (ACCOUNT_PATHS.has(url.pathname)) return handleAccounts(request, env, cors, url, origin);
+    if (url.pathname.startsWith("/api/agent/")) return handleNativeAgent(request, env, cors, url);
     if (url.pathname.startsWith("/api/tinyfish/")) return handleTinyFish(request, env, cors, url);
     if (url.pathname !== "/api/tutor") return json({ error: "Ruta no encontrada." }, 404, cors);
     if (request.method !== "POST") return json({ error: "Método no permitido. Utiliza POST." }, 405, { ...cors, Allow: "POST, OPTIONS" });
