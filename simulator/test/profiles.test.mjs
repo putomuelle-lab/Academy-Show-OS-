@@ -12,6 +12,7 @@ test("all starter profiles use the shared schema version and simulator transport
     assert.equal(profile.adapter.supportStatus, "simulated");
     assert.ok(profile.capabilities.length > 0);
     assert.ok(profile.capabilities.every(c => ["read", "write"].includes(c.access)));
+    assert.ok(profile.capabilities.every(c => typeof c.operation === "string" && c.operation.length > 0));
     assert.equal(profile.safety.localOverrideRequired, true);
   }
 });
