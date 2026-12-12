@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const urlInput=$("tinyfishUrl"),codeInput=$("tinyfishCode"),output=$("tinyfishOutput"),status=$("tinyfishStatus");
   if(!urlInput||!codeInput||!output)return;
-  urlInput.value=sessionStorage.getItem("showos_agent_url")||"";
+  urlInput.value=sessionStorage.getItem("showos_agent_url")||"https://show-os-tinyfish-gateway.putomuelle.workers.dev/api/agent";
   const save=()=>{
     const endpoint=urlInput.value.trim().replace(/\/$/,"");
     const code=codeInput.value.trim();
@@ -13,7 +13,7 @@
   };
   const request=async(path,body)=>{
     const endpoint=save(),code=sessionStorage.getItem("showos_agent_code");
-    const response=await fetch(endpoint+path,{method:body?"POST":"GET",headers:{"X-SHOWOS-BETA-CODE":code,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
+    const response=await fetch(endpoint+path,{method:body?"POST":"GET",headers:{"X-SHOWOS-ACCESS-CODE":code,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
     const data=await response.json().catch(()=>({error:"Respuesta no válida del agente."}));
     if(!response.ok)throw new Error(data.error||"Error "+response.status);
     return data;
