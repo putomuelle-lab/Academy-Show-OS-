@@ -24,16 +24,24 @@ export class ScenarioEngine {
       return this.#record(action, false, "R3 action prohibited in Academy simulator");
     }
     const params = action.parameters || {};
-    for (const spec of cap.parameters || []) {
+    if (!params || typeof params !== "object" || Array.isArray(params)) return this.#record(action, false, "Parameters must be an object");
+    const specs = cap.parameters || [];
+    const declared = new Set(specs.map(spec => spec.name));
+    for (const key of Object.keys(params)) {
+      if (!declared.has(key)) return this.#record(action, false, "Undeclared parameter: " + key);
+    }
+    for (const spec of specs) {
       const value = params[spec.name];
-      if (value === undefined) continue;
-      if (["number", "integer"].includes(spec.type) && typeof value !== "number") return this.#record(action, false, "Invalid type: " + spec.name);
+      if (value === undefined) return this.#record(action, false, "Missing parameter: " + spec.name);
+      if (spec.type === "string" && typeof value !== "string") return this.#record(action, false, "Invalid type: " + spec.name);
+      if (spec.type === "boolean" && typeof value !== "boolean") return this.#record(action, false, "Invalid type: " + spec.name);
+      if (["number", "integer"].includes(spec.type) && (typeof value !== "number" || !Number.isFinite(value))) return this.#record(action, false, "Invalid type: " + spec.name);
       if (spec.type === "number" || spec.type === "integer") {
         if (spec.type === "integer" && !Number.isInteger(value)) return this.#record(action, false, "Expected integer: " + spec.name);
         if (spec.minimum !== undefined && value < spec.minimum) return this.#record(action, false, "Below minimum: " + spec.name);
         if (spec.maximum !== undefined && value > spec.maximum) return this.#record(action, false, "Above maximum: " + spec.name);
       }
-      if (spec.type === "enum" && Array.isArray(spec.enum) && !spec.enum.includes(value)) return this.#record(action, false, "Unsupported enum: " + spec.name);
+      if (spec.type === "enum" && (!Array.isArray(spec.enum) || !spec.enum.includes(value))) return this.#record(action, false, "Unsupported enum: " + spec.name);
     }
     Object.assign(this.state, params);
     return this.#record(action, true, "Applied in virtual environment");
