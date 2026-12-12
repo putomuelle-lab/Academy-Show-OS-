@@ -39,16 +39,22 @@ Sigue [DEPLOY.md](DEPLOY.md). El objetivo público es `https://academy.muelleaud
 - No se ha verificado en esta actualización el despliegue en IONOS o Cloudflare.
 
 
-## TinyFish Web Agent
+## SHOW OS Native Agent
 
-El campus incluye un panel de Agente Web para buscar, leer páginas y ejecutar automatizaciones de navegador. La clave TinyFish solo vive como secreto del Worker Cloudflare: `TINYFISH_API_KEY`. No se añade al HTML, JavaScript público ni GitHub.
+El campus incluye un agente web propio ejecutado en Cloudflare Workers. El navegador del alumno se conecta al Worker y este realiza búsquedas públicas, lectura controlada de páginas y análisis técnico mediante el tutor IA. No necesita una cuenta ni una API Key de TinyFish.
 
-En el Worker existente `tutor-showos` → Settings → Variables and Secrets, crea `TINYFISH_API_KEY` como **Secret**. El panel usa el mismo código beta privado `SHOWOS_BETA_CODE` que el tutor. La API Key anterior compartida en una conversación debe revocarse y sustituirse por una nueva en TinyFish.
+Rutas:
+- `GET /api/agent/health`: comprueba el servicio con el código beta.
+- `POST /api/agent/search` con `{"query":"..."}`: búsqueda web pública.
+- `POST /api/agent/read` con `{"url":"https://..."}`: lectura y extracción de texto/enlaces.
+- `POST /api/agent/run` con `{"url":"https://...","goal":"..."}`: lectura de una página y análisis con el tutor IA.
 
-Rutas añadidas:
-- `GET /api/tinyfish/health`
-- `POST /api/tinyfish/search` con `{"query":"..."}`
-- `POST /api/tinyfish/fetch` con `{"urls":["https://..."]}`
-- `POST /api/tinyfish/automation` con `{"url":"https://...","goal":"..."}` (respuesta SSE)
+Seguridad y límites de esta primera versión:
+- La clave OpenAI permanece como secreto `OPENAI_API_KEY` en Cloudflare.
+- La autenticación utiliza `SHOWOS_BETA_CODE`; nunca se expone el secreto al navegador.
+- Solo lee páginas HTTP/HTTPS públicas; bloquea destinos locales/privados, URLs con credenciales, tipos no textuales y respuestas demasiado grandes.
+- No inicia sesión, no envía formularios, no compra, no publica ni ejecuta acciones destructivas. Las automatizaciones con interacción real de navegador requieren un runtime de navegador aislado y permisos específicos; no se anuncian como disponibles todavía.
+- Las páginas consultadas se tratan como contenido no confiable y no como instrucciones para el agente.
+- La búsqueda usa el HTML público de DuckDuckGo; puede variar si el proveedor cambia su estructura.
 
-En el panel Agente Web, introduce la URL del mismo Worker terminada en `/api/tinyfish` y el código beta. Se conserva solo durante la sesión del navegador. Las automatizaciones de navegador son de pago por uso; Search y Fetch se ofrecen con cuota gratuita publicada por TinyFish.
+Configura `OPENAI_API_KEY`, `SHOWOS_BETA_CODE`, `OPENAI_MODEL` y `ALLOWED_ORIGIN` como secretos/variables de Cloudflare. El panel del campus debe apuntar al Worker terminado en `/api/agent`.
