@@ -3,6 +3,7 @@
   const urlInput=$("tinyfishUrl"),codeInput=$("tinyfishCode"),output=$("tinyfishOutput"),status=$("tinyfishStatus");
   if(!urlInput||!codeInput||!output)return;
   urlInput.value=sessionStorage.getItem("showos_agent_url")||"https://show-os-tinyfish-gateway.putomuelle.workers.dev/api/agent";
+  codeInput.value=sessionStorage.getItem("showos_agent_code")||sessionStorage.getItem("showos_tinyfish_code")||"";
   const save=()=>{
     const endpoint=urlInput.value.trim().replace(/\/$/,"");
     const code=codeInput.value.trim();
