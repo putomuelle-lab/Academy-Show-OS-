@@ -53,7 +53,7 @@ async function main() {
   const remoteDir = remoteDirectory();
 
   // Publica el conjunto completo de archivos que consume la academia.
-  const files = ["index.html", "app.js", "campus-data.js", "styles.css", "tinyfish.js"];
+  const files = ["index.html", "app.js", "campus-data.js", "styles.css", "tinyfish.js", "vj-pro.html"];
   for (const file of files) {
     if (!fs.existsSync(file)) throw new Error("No se encontró el archivo requerido: " + file);
   }
@@ -90,7 +90,7 @@ async function main() {
         const fingerprint = crypto.createHash("sha256").update(hostKey).digest("base64");
         const normalizedFingerprint = fingerprint.replace(/=+$/, "");
         console.log("Huella SSH SHA256 recibida del servidor IONOS: " + fingerprint);
-        return IONOS_HOST_KEY_FINGERPRINTS.has(normalizedFingerprint);
+        return [...IONOS_HOST_KEY_FINGERPRINTS].some((value) => value.replace(/=+$/, "") === normalizedFingerprint);
       },
     });
     connected = true;
